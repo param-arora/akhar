@@ -14,13 +14,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@600;700&family=Inter:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600&display=swap" rel="stylesheet">
+<script>try{var t=(JSON.parse(localStorage.getItem('akhar.v1'))||{}).theme||'auto';document.documentElement.dataset.theme=t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){}</script>
 <style>
 :root {
   --bg: #FBF6EE; --ink: #221B16; --muted: #6B5E53; --soft: #4A3F36; --accent: #B0490F; --accent-d: #8E3A0B;
   --teal: #0E5E63; --amber: #F2A93B; --line: #EADFCF; --surface: #F3EADC; --card: #FFFDF9;
+  --fill: #B0490F; --teal-fill: #0E5E63; --field: #fff; --sel: #FFF5EE; --tint: #FBE4D6; --edge: #CDBFAE; --bar: #221B16; --tabs: rgba(251,246,238,.94); --mine: rgba(255,255,255,.6);
+  --teal-tint: #E0F0EF; --gold: #FCE3B8; --gold-ink: #7A4A00; --mid: #8DBDB9; --mid-ink: #06363A; --warn: #FFF4DC; --hard: #8A5A00; --guide: #E3D6C3;
+  --m-bg: #DDEBF7; --m-ink: #1D4E89; --f-bg: #F9DDE6; --f-ink: #8C1D47; --ok-ink: #0F4A2C; --bad-ink: #6E1712; --close-ink: #5A3B00;
   --ok: #1F7A4D; --ok-bg: #E4F3EA; --bad: #B3261E; --bad-bg: #FBE9E7; --close-bg: #FFF4DC;
   --pa: 'Noto Sans Gurmukhi', 'Gurmukhi MN', 'Mukta Mahee', sans-serif;
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+}
+html[data-theme="dark"] { color-scheme: dark;
+  --bg: #17120E; --ink: #F5ECE1; --muted: #B9AA9B; --soft: #D6C9BB; --accent: #F2935A; --accent-d: #8E3A0B; --fill: #B0490F;
+  --teal: #6CC4C4; --teal-fill: #135C60; --amber: #F2A93B; --line: #3B3027; --surface: #2A221B; --card: #211A15; --field: #1C1611; --sel: #3A2418; --tint: #43291A; --edge: #66574A; --bar: #43372D;
+  --tabs: rgba(23,18,14,.94); --mine: rgba(0,0,0,.3); --teal-tint: #17383A; --gold: #5A4012; --gold-ink: #FFDFA3; --mid: #2F7377; --mid-ink: #E4F7F6; --warn: #3A2C12; --hard: #EDB65A; --guide: #5A4B3E;
+  --ok: #62C892; --ok-bg: #17301F; --bad: #FF8B80; --bad-bg: #3C1B18; --close-bg: #3A2C12; --ok-ink: #C6F0D7; --bad-ink: #FFD3CE; --close-ink: #FFE2AC;
+  --m-bg: #1E3A57; --m-ink: #BCDCFA; --f-bg: #512338; --f-ink: #FBC7DA;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -53,91 +64,91 @@ header p { margin: 2px 0 0; }
 a.card, button.card { transition: transform .1s; } a.card:active, button.card:active { transform: scale(.985); }
 button.card.full { width: 100%; }
 .card + .card { margin-top: 10px; } .list .card + .card { margin-top: 0; }
-.card.teal { background: var(--teal); color: #fff; border: 0; }
+.card.teal { background: var(--teal-fill); color: #fff; border: 0; }
 .card.note { background: var(--surface); border: 0; } .card.note p { margin: 0; }
-.hero { background: var(--accent); color: #fff; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.hero { background: var(--fill); color: #fff; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .big { font: 700 46px/1 'Baloo Paaji 2', Inter, sans-serif; } .big3 { font: 700 28px/1.1 'Baloo Paaji 2', Inter, sans-serif; }
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--surface); }
-.pill.accent { color: var(--accent); background: #FBE4D6; } .pill.new { background: #E0F0EF; color: var(--teal); align-self: flex-start; }
+.pill.accent { color: var(--accent); background: var(--tint); } .pill.new { background: var(--teal-tint); color: var(--teal); align-self: flex-start; }
 .badge { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 10px; font-weight: 700; font-size: 15px; }
-.badge.amber { background: #FCE3B8; color: #7A4A00; } .badge.teal { background: var(--teal); color: #fff; }
+.badge.amber { background: var(--gold); color: var(--gold-ink); } .badge.teal { background: var(--teal-fill); color: #fff; }
 .badge.lg { min-width: 52px; height: 52px; font-size: 22px; border-radius: 14px; } .badge.sm { min-width: 24px; height: 24px; font-size: 12.5px; border-radius: 7px; }
 .iconbtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--surface); }
 .link { color: var(--accent); font-weight: 600; font-size: 15px; } .btnlink { padding: 8px 0; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; padding: 0 20px; border-radius: 14px;
-  background: var(--accent); color: #fff; font-weight: 650; font-size: 16px; width: 100%; transition: transform .08s, background .15s; }
+  background: var(--fill); color: #fff; font-weight: 650; font-size: 16px; width: 100%; transition: transform .08s, background .15s; }
 .btn:active { transform: scale(.98); background: var(--accent-d); }
 .btn:disabled { opacity: .45; }
 .row .btn { width: auto; }
-.btn.light { background: #fff; color: var(--accent); } .btn.ghost { background: var(--surface); color: var(--ink); }
+.btn.light { background: #fff; color: #B0490F; } .btn.ghost { background: var(--surface); color: var(--ink); }
 .back { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-weight: 600; margin-bottom: -6px; }
 
-.tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; display: flex; background: rgba(251,246,238,.94);
+.tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; display: flex; background: var(--tabs);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + var(--safe-b)); z-index: 10; }
 .tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 6px 0; border-radius: 12px; }
 .tabs a.on { color: var(--accent); }
 
 /* chapters list */
 .chrow { display: flex; align-items: stretch; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-.chrow.sel { border-color: var(--accent); background: #FFF5EE; }
+.chrow.sel { border-color: var(--accent); background: var(--sel); }
 .chtoggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 11px 6px 11px 12px; text-align: left; }
-.box { width: 22px; height: 22px; border: 2px solid #CDBFAE; border-radius: 7px; display: grid; place-items: center; flex: none; color: #fff; }
-.sel .box { background: var(--accent); border-color: var(--accent); }
+.box { width: 22px; height: 22px; border: 2px solid var(--edge); border-radius: 7px; display: grid; place-items: center; flex: none; color: #fff; }
+.sel .box { background: var(--fill); border-color: var(--accent); }
 .num { font-weight: 700; color: var(--muted); width: 22px; text-align: center; flex: none; }
 .chtoggle .grow { display: flex; flex-direction: column; }
 .open { display: grid; place-items: center; width: 46px; border-left: 1px solid var(--line); color: var(--muted); }
 .spacer { height: 90px; }
-.selbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(64px + var(--safe-b)); width: calc(100% - 24px); max-width: 496px; background: var(--ink); color: #fff;
+.selbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(64px + var(--safe-b)); width: calc(100% - 24px); max-width: 496px; background: var(--bar); color: #fff;
   border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; z-index: 9; box-shadow: 0 8px 24px rgba(34,27,22,.25); }
 .selbar .btn.ghost { background: rgba(255,255,255,.12); color: #fff; }
 
 /* chapter */
 .seg { display: flex; background: var(--surface); border-radius: 12px; padding: 4px; gap: 4px; }
 .seg button { flex: 1; padding: 9px 4px; border-radius: 9px; font-weight: 600; font-size: 14.5px; color: var(--soft); }
-.seg button[aria-selected="true"], .seg button[aria-checked="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.seg button[aria-selected="true"], .seg button[aria-checked="true"] { background: var(--field); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .sent { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 4px; }
 .sent .en { display: none; font-size: 14.5px; } .sent.open .en { display: block; }
 .word { padding: 11px 14px; } .wpa { font-size: 19px; }
 .g { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; font-weight: 700; flex: none; }
-.g.m { background: #DDEBF7; color: #1D4E89; } .g.f { background: #F9DDE6; color: #8C1D47; } .g.none { background: none; }
+.g.m { background: var(--m-bg); color: var(--m-ink); } .g.f { background: var(--f-bg); color: var(--f-ink); } .g.none { background: none; }
 
 /* setup */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 4px; font-size: 14px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .opt { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; font-size: 14.5px; text-align: left; }
-.opt .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #CDBFAE; flex: none; }
-.opt.on { border-color: var(--accent); background: #FFF5EE; } .opt.on .dot { border: 5px solid var(--accent); }
+.opt .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--edge); flex: none; }
+.opt.on { border-color: var(--accent); background: var(--sel); } .opt.on .dot { border: 5px solid var(--accent); }
 
 /* progress */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .stats .card { padding: 12px; margin: 0; }
 .heat { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .cell { aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; }
-.cell b { font-size: 15px; } .cell.hi { background: var(--teal); color: #fff; } .cell.mid { background: #8DBDB9; color: #06363A; }
-.cell.lo { background: #FCE3B8; color: #7A4A00; } .cell.none { background: var(--surface); color: var(--muted); }
+.cell b { font-size: 15px; } .cell.hi { background: var(--teal-fill); color: #fff; } .cell.mid { background: var(--mid); color: var(--mid-ink); }
+.cell.lo { background: var(--gold); color: var(--gold-ink); } .cell.none { background: var(--surface); color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; color: var(--muted); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
-.legend .hi { background: var(--teal); } .legend .mid { background: #8DBDB9; } .legend .lo { background: #FCE3B8; } .legend .none { background: var(--surface); border: 1px solid var(--line); }
-.warn { background: #FFF4DC; border-radius: 12px; padding: 12px 14px; }
+.legend .hi { background: var(--teal-fill); } .legend .mid { background: var(--mid); } .legend .lo { background: var(--gold); } .legend .none { background: var(--surface); border: 1px solid var(--line); }
+.warn { background: var(--warn); border-radius: 12px; padding: 12px 14px; }
 .steps { padding-left: 20px; margin: 6px 0 12px; } .steps li { margin-bottom: 6px; }
 
 /* modal */
 .modal { position: fixed; inset: 0; background: rgba(34,27,22,.4); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
 .sheet { background: var(--bg); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px 18px calc(20px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; }
-input, textarea { font: inherit; font-size: 17px; width: 100%; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+input, textarea { font: inherit; font-size: 17px; width: 100%; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--field); color: var(--ink); }
 input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .answer.pa { font-size: 22px; }
 
 /* toast */
-#toast { position: fixed; left: 50%; top: calc(14px + var(--safe-t)); transform: translate(-50%, -80px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14.5px;
+#toast { position: fixed; left: 50%; top: calc(14px + var(--safe-t)); transform: translate(-50%, -80px); background: var(--bar); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14.5px;
   transition: transform .25s; z-index: 60; max-width: 90vw; }
 #toast.show { transform: translate(-50%, 0); }
 
 /* play */
 .play { padding: calc(12px + var(--safe-t)) 18px calc(24px + var(--safe-b)); min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
 .playtop { display: flex; align-items: center; gap: 12px; }
-.bar { flex: 1; height: 10px; background: var(--surface); border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.bar { flex: 1; height: 10px; background: var(--surface); border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--fill); border-radius: 99px; transition: width .3s; }
 .qmeta { align-items: center; }
 .q { display: flex; flex-direction: column; gap: 12px; }
 .q.locked .typeform, .q.locked #reveal { display: none; }
@@ -153,32 +164,32 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .choice.pa { font-size: 22px; }
 .choice:not(:disabled):active { transform: scale(.985); }
 .choice.right { border-color: var(--ok); background: var(--ok-bg); } .choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
-.built { min-height: 62px; border: 1.5px dashed #CDBFAE; border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.built { min-height: 62px; border: 1.5px dashed var(--edge); border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .tile { font-size: 21px; padding: 8px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--line); }
 .letters .tile { min-width: 50px; font-size: 26px; }
 .tile:disabled { visibility: hidden; }
 .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .match > div { display: flex; flex-direction: column; gap: 8px; }
 .mp { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 54px; padding: 8px 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-size: 15px; }
-.mp.pa { font-size: 20px; } .mp.sel { border-color: var(--accent); background: #FFF5EE; }
+.mp.pa { font-size: 20px; } .mp.sel { border-color: var(--accent); background: var(--sel); }
 .mp.done { border-color: var(--ok); background: var(--ok-bg); opacity: .6; } .mp.wrong { border-color: var(--bad); background: var(--bad-bg); animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 #fb:empty { display: none; }
 .fb { border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; animation: up .2s ease-out; }
 @keyframes up { from { transform: translateY(12px); opacity: 0; } }
-.fb.ok { background: var(--ok-bg); color: #0F4A2C; } .fb.bad { background: var(--bad-bg); color: #6E1712; } .fb.close { background: var(--close-bg); color: #5A3B00; }
+.fb.ok { background: var(--ok-bg); color: var(--ok-ink); } .fb.bad { background: var(--bad-bg); color: var(--bad-ink); } .fb.close { background: var(--close-bg); color: var(--close-ink); }
 .fb.plain { background: var(--surface); }
 .fb > b { font-size: 18px; }
 .ans { font-size: 22px; color: var(--ink); } .ans .pa { font-size: 24px; }
-.mine { font-size: 20px; color: var(--ink); background: rgba(255,255,255,.6); border-radius: 10px; padding: 6px 10px; }
+.mine { font-size: 20px; color: var(--ink); background: var(--mine); border-radius: 10px; padding: 6px 10px; }
 .mine .ok { color: var(--ok); } .mine .bad { color: var(--bad); text-decoration: underline wavy; text-underline-offset: 5px; } .mine .miss { color: var(--bad); }
 .notes { margin: 0; padding-left: 18px; color: var(--ink); } .notes .pa { font-size: 17px; }
 .okline { color: var(--ok); font-weight: 600; }
 .rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.rate button { display: flex; flex-direction: column; align-items: center; padding: 10px 2px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); font-size: 15px; }
+.rate button { display: flex; flex-direction: column; align-items: center; padding: 10px 2px; border-radius: 12px; background: var(--field); border: 1.5px solid var(--line); font-size: 15px; }
 .rate span { font-size: 11.5px; color: var(--muted); }
-.rate .r1 b { color: var(--bad); } .rate .r2 b { color: #8A5A00; } .rate .r3 b { color: var(--ok); } .rate .r4 b { color: var(--teal); }
-.rate .sug { border-color: var(--accent); box-shadow: 0 0 0 2px #FBE4D6; }
+.rate .r1 b { color: var(--bad); } .rate .r2 b { color: var(--hard); } .rate .r3 b { color: var(--ok); } .rate .r4 b { color: var(--teal); }
+.rate .sug { border-color: var(--accent); box-shadow: 0 0 0 2px var(--tint); }
 .done { padding-top: 30px; } .score { font: 700 64px/1 'Baloo Paaji 2', Inter, sans-serif; color: var(--accent); margin: 8px 0; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .prompt.xl, .flash .xl { font-size: 40px; font-weight: 500; line-height: 1.35; }
@@ -190,7 +201,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 /* finger-writing pad */
 .inrow { display: flex; gap: 8px; } .inrow input { flex: 1; min-width: 0; }
 .penbtn { width: 54px; flex: none; border-radius: 12px; background: var(--surface); font-size: 24px; }
-body.pad-open .penbtn { background: var(--accent); }
+body.pad-open .penbtn { background: var(--fill); }
 body.pad-open .tfbtns, body.pad-open .kbhint { display: none; }
 body.pad-open .play { padding-bottom: 470px; }
 .pad { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; z-index: 20; background: var(--surface);
@@ -201,14 +212,33 @@ body.pad-open .play { padding-bottom: 470px; }
 .cands > .muted { margin: auto; }
 .more { position: absolute; right: 0; top: 0; width: 44px; height: 54px; border: 0; border-radius: 12px; font-size: 26px; font-weight: 700; color: var(--accent); background: linear-gradient(to right, transparent, var(--surface) 40%); }
 .more[hidden] { display: none; }
-.cand { flex: 0 0 56px; height: 54px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); font-size: 28px; }
-.cand.top { border-color: var(--accent); background: #FFF5EE; }
-.board { width: 100%; height: 210px; background: #fff; border-radius: 14px; border: 1.5px solid var(--line); touch-action: none; display: block; }
+.cand { flex: 0 0 56px; height: 54px; border-radius: 12px; background: var(--field); border: 1.5px solid var(--line); font-size: 28px; }
+.cand.top { border-color: var(--accent); background: var(--sel); }
+.board { width: 100%; height: 210px; background: var(--field); border-radius: 14px; border: 1.5px solid var(--line); touch-action: none; display: block; }
 .signs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-.sign { height: 40px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 27px; line-height: 1; }
-.padctl { display: flex; gap: 5px; } .padctl button { flex: 1; height: 42px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
-.padctl .go { background: var(--accent); color: #fff; border: 0; }
+.sign { height: 40px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); font-size: 27px; line-height: 1; }
+.padctl { display: flex; gap: 5px; } .padctl button { flex: 1; height: 42px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+.padctl .go { background: var(--fill); color: #fff; border: 0; }
 .padhint { margin: 0; text-align: center; }
+
+/* tools on Home */
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .tools .card { margin: 0; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; } .tools svg { color: var(--accent); margin-bottom: 4px; }
+.star { color: var(--edge); padding: 8px; margin: -8px -8px -8px 0; flex: none; } .star.on { color: var(--amber); } .star.on svg { fill: currentColor; }
+.hidefile { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; border: 0; }
+/* grammar tables */
+.tblwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); flex: none; }
+.tbl { border-collapse: collapse; width: 100%; } .tbl th, .tbl td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.tbl tr:last-child > * { border-bottom: 0; } .tbl thead th { font-size: 12px; color: var(--muted); font-weight: 600; } .tbl tbody th { font-size: 13px; font-weight: 600; min-width: 74px; }
+.tbl td { font-size: 17.5px; white-space: nowrap; } .tbl .ask { background: var(--tint); color: var(--accent); font-weight: 700; text-align: center; border-radius: 8px; }
+/* make it negative */
+.slots { line-height: 2.1; } .slot { display: inline-grid; place-items: center; min-width: 34px; height: 38px; padding: 0 6px; border-radius: 10px; border: 1.5px dashed var(--accent); color: var(--accent); font-size: 18px; vertical-align: middle; margin: 0 5px; }
+.slot:first-child { margin-left: 0; } .slot:disabled:not(.right):not(.wrong) { display: none; }
+.slot:disabled { border-color: var(--edge); color: var(--muted); } .slot.right { border: 1.5px solid var(--ok); color: var(--ok); } .slot.wrong { border: 1.5px solid var(--bad); color: var(--bad); }
+/* reasons */
+.why { background: var(--mine); color: var(--ink); border-radius: 12px; padding: 10px 12px; } .why details { margin-top: 6px; } .why summary { color: var(--accent); font-weight: 600; font-size: 14px; padding: 4px 0; cursor: pointer; }
+.why .eyebrow { margin-bottom: 2px; } .mine.sm2 { font-size: 16px; }
+.mbar { display: grid; grid-template-columns: 130px 1fr 42px; align-items: center; gap: 10px; padding: 5px 0; } .mbar .strong { text-align: right; }
+.ans .sm .pa { font-size: 17px; }
 </style></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><script>
 const CHAPTERS = [];
 // Chapters 1–7, typed from the second booklet (download 2.pdf).
@@ -857,7 +887,8 @@ const DEFAULT_STATE = () => ({
     { id: 'basics', name: 'Basics', chapters: [1, 2, 3, 4, 5] }
   ],
   sel: [], setup: { games: ['flash', 'blank', 'write', 'translate'], mode: 'tap', len: 20 },
-  stats: { days: {}, ch: {}, written: { right: 0, total: 0 } }, lastCh: null
+  stats: { days: {}, ch: {}, written: { right: 0, total: 0 } }, lastCh: null,
+  miss: {}, stars: [], theme: 'auto', backup: { at: 0, n: 0, snooze: 0 }, mocks: [], mockOpt: { scope: 'started', mode: 'type', len: 30 }
 });
 let S = load();
 function load() {
@@ -909,7 +940,10 @@ function ivlLabel(card, g) {
 function rate(cardId, g) { S.cards[cardId] = schedule(S.cards[cardId], g); save(); }
 
 // Card ids: <chapter>:<wordIndex>:pe (Punjabi -> English) or :ep (English -> Punjabi)
-function cardWord(id) { const [ch, i] = id.split(':'); return CH[ch] && CH[ch].words[i]; }
+// or <chapter>:s<sentenceIndex>:pe / :ep for a booklet sentence.
+const itemById = (ch, i) => CH[ch] && (i[0] === 's' ? CH[ch].sents[i.slice(1)] : CH[ch].words[i]);
+function cardWord(id) { const [ch, i] = id.split(':'); return itemById(ch, i); }
+const isSent = (x) => x.id.includes(':s');
 function dueCards(chapters) {
   const now = Date.now();
   return Object.keys(S.cards).filter((id) => {
@@ -924,6 +958,14 @@ function newCards(chapters, limit) {
     const id = w.id + ':' + dir; if (!S.cards[id]) out.push(id);
   }
   // interleave so both directions of one word are not back to back
+  return out.slice(0, limit);
+}
+// Sentences not yet on the schedule. Long ones are only asked Punjabi → English.
+function newSentCards(chapters, limit) {
+  const out = [];
+  for (const n of chapters) for (const s of CH[n].sents) for (const dir of ['pe', 'ep']) {
+    const id = s.id + ':' + dir; if (!S.cards[id] && (dir === 'pe' || tokens(s.pa).length <= 10)) out.push(id);
+  }
   return out.slice(0, limit);
 }
 function startedChapters() { return uniq([...Object.keys(S.cards).map((id) => +id.split(':')[0]), ...Object.keys(S.stats.ch).map(Number)]).filter((n) => CH[n]).sort((a, b) => a - b); }
@@ -1241,6 +1283,212 @@ function graphemes(s) {
   return s.match(/\P{M}\p{M}*/gu) || [];
 }
 const tokens = (pa) => normPa(pa).split(' ');
+// ---------- Grammar: tables, "make it negative", "answer the question", and reasons for mistakes ----------
+'use strict';
+
+// Tables. cols: column headings; rows: [English, cells...]. A cell is "form" or "form|also right|also right".
+// fixed: number of leading columns shown for reference and never asked.
+const PERSONS = ['I', 'we', 'you (informal)', 'you (polite or many)', 'he / she (far)', 'they (far), or respect'];
+const persons = (cells) => PERSONS.map((p, i) => [p, ...cells[i]]);
+const TABLES = [
+  { id: 'be', ch: 6, name: 'Pronouns with am / is / are', cols: ['Pronoun', 'am / is / are'], rule: 'Each pronoun has its own form of "to be".',
+    rows: persons([['ਮੈਂ', 'ਹਾਂ'], ['ਅਸੀਂ', 'ਹਾਂ'], ['ਤੂੰ', 'ਹੈਂ'], ['ਤੁਸੀਂ', 'ਹੋ'], ['ਉਹ', 'ਹੈ'], ['ਉਹ', 'ਹਨ']]), foot: 'For someone near, use ਇਹ in place of ਉਹ.' },
+  { id: 'poss', ch: 8, name: 'My, our, your, his / her', cols: ['m, one', 'm, many', 'f, one', 'f, many'], rule: 'The ending matches the thing owned, not the owner.',
+    rows: [['my', 'ਮੇਰਾ', 'ਮੇਰੇ', 'ਮੇਰੀ', 'ਮੇਰੀਆਂ'], ['our', 'ਸਾਡਾ', 'ਸਾਡੇ', 'ਸਾਡੀ', 'ਸਾਡੀਆਂ'], ['your (informal)', 'ਤੇਰਾ', 'ਤੇਰੇ', 'ਤੇਰੀ', 'ਤੇਰੀਆਂ'], ['your (polite)', 'ਤੁਹਾਡਾ', 'ਤੁਹਾਡੇ', 'ਤੁਹਾਡੀ', 'ਤੁਹਾਡੀਆਂ'],
+      ['his / her (near)', 'ਇਹਦਾ|ਇਸ ਦਾ|ਇਸਦਾ', 'ਇਹਦੇ|ਇਸ ਦੇ|ਇਸਦੇ', 'ਇਹਦੀ|ਇਸ ਦੀ|ਇਸਦੀ', 'ਇਹਦੀਆਂ|ਇਸ ਦੀਆਂ|ਇਸਦੀਆਂ'], ['his / her (far)', 'ਉਹਦਾ|ਉਸ ਦਾ|ਉਸਦਾ', 'ਉਹਦੇ|ਉਸ ਦੇ|ਉਸਦੇ', 'ਉਹਦੀ|ਉਸ ਦੀ|ਉਸਦੀ', 'ਉਹਦੀਆਂ|ਉਸ ਦੀਆਂ|ਉਸਦੀਆਂ']],
+    foot: 'ਇਹਦਾ can also be written ਇਸ ਦਾ, and ਉਹਦਾ can be ਉਸ ਦਾ.' },
+  { id: 'match', ch: 10, name: 'Words that match the noun', cols: ['m, one', 'm, many', 'f, one', 'f, many'], rule: 'The ending matches the noun: ਾ, ੇ, ੀ, ੀਆਂ.',
+    rows: [['of', 'ਦਾ', 'ਦੇ', 'ਦੀ', 'ਦੀਆਂ'], ['which', 'ਕਿਹੜਾ', 'ਕਿਹੜੇ', 'ਕਿਹੜੀ', 'ਕਿਹੜੀਆਂ'], ['how much / many', 'ਕਿੰਨਾ', 'ਕਿੰਨੇ', 'ਕਿੰਨੀ', 'ਕਿੰਨੀਆਂ'], ['black', 'ਕਾਲਾ', 'ਕਾਲੇ', 'ਕਾਲੀ', 'ਕਾਲੀਆਂ'], ['big', 'ਵੱਡਾ', 'ਵੱਡੇ', 'ਵੱਡੀ', 'ਵੱਡੀਆਂ'], ['new', 'ਨਵਾਂ', 'ਨਵੇਂ', 'ਨਵੀਂ', 'ਨਵੀਆਂ']],
+    foot: 'Words that don\'t end in ਾ, like ਲਾਲ and ਸੁੰਦਰ, never change.' },
+  { id: 'was', ch: 12, name: 'Was / were', cols: ['Pronoun', 'now', 'past'], fixed: 2, rule: 'The past of "to be" follows the pronoun.',
+    rows: persons([['ਮੈਂ', 'ਹਾਂ', 'ਸਾਂ|ਸੀ'], ['ਅਸੀਂ', 'ਹਾਂ', 'ਸਾਂ|ਸੀ'], ['ਤੂੰ', 'ਹੈਂ', 'ਸੈਂ|ਸੀ'], ['ਤੁਸੀਂ', 'ਹੋ', 'ਸੋ|ਸੀ'], ['ਉਹ', 'ਹੈ', 'ਸੀ'], ['ਉਹ', 'ਹਨ', 'ਸਨ']]), foot: 'ਸੀ is also accepted for everyone except "they", which is always ਸਨ.' },
+  { id: 'tome', ch: 15, name: 'To me, to you', cols: ['Pronoun', 'to …'], fixed: 1, rule: 'Needs, feelings and illnesses use the form with ਨੂੰ.',
+    rows: [['to me', 'ਮੈਂ', 'ਮੈਨੂੰ'], ['to us', 'ਅਸੀਂ', 'ਸਾਨੂੰ'], ['to you (informal)', 'ਤੂੰ', 'ਤੈਨੂੰ'], ['to you (polite)', 'ਤੁਸੀਂ', 'ਤੁਹਾਨੂੰ'], ['to him / her (near)', 'ਇਹ', 'ਇਹਨੂੰ|ਇਸ ਨੂੰ|ਇਸਨੂੰ'], ['to him / her (far)', 'ਉਹ', 'ਉਹਨੂੰ|ਉਸ ਨੂੰ|ਉਸਨੂੰ'], ['to them (near)', 'ਇਹ', 'ਇਨ੍ਹਾਂ ਨੂੰ|ਇਹਨਾਂ ਨੂੰ'], ['to them (far)', 'ਉਹ', 'ਉਨ੍ਹਾਂ ਨੂੰ|ਉਹਨਾਂ ਨੂੰ']] },
+  { id: 'cmd', ch: 16, name: 'Commands', cols: ['to a ਤੂੰ', 'to a ਤੁਸੀਂ'], rule: 'The root alone is for ਤੂੰ. For ਤੁਸੀਂ add ੋ, or ਓ after a vowel.',
+    rows: [['sit', 'ਬੈਠ', 'ਬੈਠੋ'], ['write', 'ਲਿਖ', 'ਲਿਖੋ'], ['read', 'ਪੜ੍ਹ', 'ਪੜ੍ਹੋ'], ['do', 'ਕਰ', 'ਕਰੋ'], ['listen', 'ਸੁਣ', 'ਸੁਣੋ'], ['open', 'ਖੋਲ੍ਹ', 'ਖੋਲ੍ਹੋ'], ['go', 'ਜਾ', 'ਜਾਓ'], ['come', 'ਆ', 'ਆਓ']] },
+  { id: 'habit', ch: 17, name: 'Present: I read', cols: ['Pronoun', 'man / men', 'woman / women'], fixed: 1, rule: 'Root + ਦਾ / ਦੇ / ਦੀ / ਦੀਆਂ, then the form of "to be" for the pronoun.',
+    rows: persons([['ਮੈਂ', 'ਪੜ੍ਹਦਾ ਹਾਂ', 'ਪੜ੍ਹਦੀ ਹਾਂ'], ['ਅਸੀਂ', 'ਪੜ੍ਹਦੇ ਹਾਂ', 'ਪੜ੍ਹਦੀਆਂ ਹਾਂ'], ['ਤੂੰ', 'ਪੜ੍ਹਦਾ ਹੈਂ', 'ਪੜ੍ਹਦੀ ਹੈਂ'], ['ਤੁਸੀਂ', 'ਪੜ੍ਹਦੇ ਹੋ', 'ਪੜ੍ਹਦੀਆਂ ਹੋ'], ['ਉਹ', 'ਪੜ੍ਹਦਾ ਹੈ', 'ਪੜ੍ਹਦੀ ਹੈ'], ['ਉਹ', 'ਪੜ੍ਹਦੇ ਹਨ', 'ਪੜ੍ਹਦੀਆਂ ਹਨ']]), foot: 'For one person spoken to politely, man or woman, use ਤੁਸੀਂ ਪੜ੍ਹਦੇ ਹੋ. ਪੜ੍ਹਦੀਆਂ ਹੋ is for a group of women.' },
+  { id: 'now', ch: 18, name: 'Right now: I am going', cols: ['Pronoun', 'man / men', 'woman / women'], fixed: 1, rule: 'Root + ਰਿਹਾ / ਰਹੇ / ਰਹੀ / ਰਹੀਆਂ, then the form of "to be" for the pronoun.',
+    rows: persons([['ਮੈਂ', 'ਜਾ ਰਿਹਾ ਹਾਂ', 'ਜਾ ਰਹੀ ਹਾਂ'], ['ਅਸੀਂ', 'ਜਾ ਰਹੇ ਹਾਂ', 'ਜਾ ਰਹੀਆਂ ਹਾਂ'], ['ਤੂੰ', 'ਜਾ ਰਿਹਾ ਹੈਂ', 'ਜਾ ਰਹੀ ਹੈਂ'], ['ਤੁਸੀਂ', 'ਜਾ ਰਹੇ ਹੋ', 'ਜਾ ਰਹੀਆਂ ਹੋ'], ['ਉਹ', 'ਜਾ ਰਿਹਾ ਹੈ', 'ਜਾ ਰਹੀ ਹੈ'], ['ਉਹ', 'ਜਾ ਰਹੇ ਹਨ', 'ਜਾ ਰਹੀਆਂ ਹਨ']]), foot: 'For respect, use ਰਹੇ for a man or a woman: ਮਾਤਾ ਜੀ ਜਾ ਰਹੇ ਹਨ.' },
+  { id: 'wasing', ch: 19, name: 'Past: I was going', cols: ['Pronoun', 'man / men', 'woman / women'], fixed: 1, rule: 'Root + ਰਿਹਾ / ਰਹੇ / ਰਹੀ / ਰਹੀਆਂ, then the past of "to be".',
+    rows: persons([['ਮੈਂ', 'ਜਾ ਰਿਹਾ ਸਾਂ|ਜਾ ਰਿਹਾ ਸੀ', 'ਜਾ ਰਹੀ ਸਾਂ|ਜਾ ਰਹੀ ਸੀ'], ['ਅਸੀਂ', 'ਜਾ ਰਹੇ ਸਾਂ|ਜਾ ਰਹੇ ਸੀ', 'ਜਾ ਰਹੀਆਂ ਸਾਂ|ਜਾ ਰਹੀਆਂ ਸੀ'], ['ਤੂੰ', 'ਜਾ ਰਿਹਾ ਸੈਂ|ਜਾ ਰਿਹਾ ਸੀ', 'ਜਾ ਰਹੀ ਸੈਂ|ਜਾ ਰਹੀ ਸੀ'], ['ਤੁਸੀਂ', 'ਜਾ ਰਹੇ ਸੋ|ਜਾ ਰਹੇ ਸੀ', 'ਜਾ ਰਹੀਆਂ ਸੋ|ਜਾ ਰਹੀਆਂ ਸੀ'], ['ਉਹ', 'ਜਾ ਰਿਹਾ ਸੀ', 'ਜਾ ਰਹੀ ਸੀ'], ['ਉਹ', 'ਜਾ ਰਹੇ ਸਨ', 'ਜਾ ਰਹੀਆਂ ਸਨ']]), foot: 'ਸੀ is also accepted for everyone except "they", which is always ਸਨ.' },
+  { id: 'future', ch: 20, name: 'Future: I will go', cols: ['Pronoun', 'man / men', 'woman / women'], fixed: 1, rule: 'The ending shows who and whether it is a man or a woman.',
+    rows: persons([['ਮੈਂ', 'ਜਾਵਾਂਗਾ|ਜਾਊਂਗਾ', 'ਜਾਵਾਂਗੀ|ਜਾਊਂਗੀ'], ['ਅਸੀਂ', 'ਜਾਵਾਂਗੇ', 'ਜਾਵਾਂਗੀਆਂ'], ['ਤੂੰ', 'ਜਾਵੇਂਗਾ|ਜਾਏਂਗਾ', 'ਜਾਵੇਂਗੀ|ਜਾਏਂਗੀ'], ['ਤੁਸੀਂ', 'ਜਾਵੋਗੇ|ਜਾਓਗੇ', 'ਜਾਵੋਗੀਆਂ|ਜਾਓਗੀਆਂ'], ['ਉਹ', 'ਜਾਵੇਗਾ|ਜਾਏਗਾ', 'ਜਾਵੇਗੀ|ਜਾਏਗੀ'], ['ਉਹ', 'ਜਾਣਗੇ', 'ਜਾਣਗੀਆਂ']]), foot: 'For one person spoken to politely, man or woman, use ਜਾਵੋਗੇ.' },
+  { id: 'went', ch: 21, name: 'Went / came', cols: ['m, one', 'm, many', 'f, one', 'f, many'], rule: 'With go and come, the verb matches the person who did it.',
+    rows: [['went', 'ਗਿਆ', 'ਗਏ', 'ਗਈ', 'ਗਈਆਂ'], ['came', 'ਆਇਆ', 'ਆਏ', 'ਆਈ', 'ਆਈਆਂ']], foot: 'For respect, use ਗਏ and ਆਏ.' },
+  { id: 'ne', ch: 22, name: 'Read, ate, drank, put', cols: ['m, one', 'm, many', 'f, one', 'f, many'], rule: 'With these verbs, the ending matches the object: what was read, eaten, drunk or put.',
+    rows: [['read', 'ਪੜ੍ਹਿਆ', 'ਪੜ੍ਹੇ', 'ਪੜ੍ਹੀ', 'ਪੜ੍ਹੀਆਂ'], ['ate', 'ਖਾਧਾ', 'ਖਾਧੇ', 'ਖਾਧੀ', 'ਖਾਧੀਆਂ'], ['drank', 'ਪੀਤਾ', 'ਪੀਤੇ', 'ਪੀਤੀ', 'ਪੀਤੀਆਂ'], ['put', 'ਰੱਖਿਆ', 'ਰੱਖੇ', 'ਰੱਖੀ', 'ਰੱਖੀਆਂ']], foot: 'ਕਿਤਾਬ is feminine, so it is ਕਿਤਾਬ ਪੜ੍ਹੀ, whoever read it.' }
+];
+for (const t of TABLES) {
+  t.rows = t.rows.map((r) => [r[0], ...r.slice(1).map((c) => c.normalize('NFC').split('|'))]);
+  t.fixed = t.fixed || 0;
+}
+const tableOf = (id) => TABLES.find((t) => t.id === id);
+const tableCells = (t) => t.rows.flatMap((r, i) => t.cols.map((c, j) => [i, j])).filter(([, j]) => j >= t.fixed);
+function cellQ(tid, r, c, hidden) {
+  const t = tableOf(tid); if (!t || !t.rows[r] || !t.rows[r][c + 1] || c < t.fixed) return null;
+  const answers = t.rows[r][c + 1];
+  const near = uniq([...t.rows[r].slice(1 + t.fixed).map((x) => x[0]), ...t.rows.filter((x) => x !== t.rows[r]).map((x) => x[c + 1][0])]).filter((x) => !answers.includes(x));
+  const rest = uniq(tableCells(t).map(([i, j]) => t.rows[i][j + 1][0])).filter((x) => !answers.includes(x) && !near.includes(x));
+  const wrong = shuffle(near).concat(shuffle(rest)).slice(0, 3);
+  return { type: 'cell', ch: t.ch, tid, r, c, answer: answers[0], answers, opts: shuffle([answers[0], ...wrong]), hidden: hidden || [] };
+}
+
+// ---------- Make it negative ----------
+// Words a plain "not" sentence can't keep, or that change its meaning.
+const NEG_SKIP = new RegExp('^(ਨਹੀਂ|ਨਾ|ਤੇ|ਅਤੇ|ਵੀ|ਹੀ|ਤਾਂ|ਬਹੁਤ|ਸਾਰੇ|ਸਾਰੀਆਂ|ਸਾਰਾ|ਇੱਕ|ਦੋ|ਤਿੰਨ|ਚਾਰ|ਪੰਜ|ਛੇ|ਸੱਤ|ਅੱਠ|ਨੌਂ|ਦਸ|ਖੂਬ|ਜ਼ਰੂਰ|ਕਾਫੀ|ਕੁਝ|ਕੋਈ|ਏਨੀ|ਸਿਰਫ|ਕੱਲੀ|ਹੁਣੇ|ਸਭ|ਖਰੀਦੇ|ਫੇਰ|ਪਹਿਲਾਂ|ਹੁੰਦਾ)$'.normalize('NFC'));
+const NAHI = 'ਨਹੀਂ'.normalize('NFC'), PRESENT = HELPERS.slice(0, 5), PROG = ['ਰਿਹਾ', 'ਰਹੇ', 'ਰਹੀ', 'ਰਹੀਆਂ'].map((x) => x.normalize('NFC'));
+const HABIT = new RegExp('^.{2,}ਦ(ਾ|ੇ|ੀ|ੀਆਂ)$'.normalize('NFC')), CAN = new RegExp('^ਸਕਦ'.normalize('NFC')), FUTURE = new RegExp('ਗ(ਾ|ੇ|ੀ|ੀਆਂ)$'.normalize('NFC'));
+const isVerbish = (t) => HABIT.test(t) && Object.values(CH).some((c) => c.n >= 16 && c.families.some((f) => f.includes(t))) && !NOUNS()[t];
+// {answers: right sentences (the usual one first), spots: places ਨਹੀਂ may go in the original words, at: the usual place}
+function negate(s) {
+  if (/[?,]/.test(s.pa) || /\b(all|both)\b/i.test(s.en)) return null;
+  const t = tokens(s.pa), n = t.length, last = t[n - 1], prev = t[n - 2];
+  if (n < 3 || t.some((x) => NEG_SKIP.test(x)) || t[0] === 'ਹਾਂ') return null;
+  const put = (i, a) => [...a.slice(0, i), NAHI, ...a.slice(i)].join(' ');
+  if (HELPERS.includes(last)) {
+    const two = PROG.includes(prev) || CAN.test(prev);
+    if (!two && !isPast(prev) && !isVerbish(prev)) return { answers: [put(n - 1, t)], spots: [n - 1], at: n - 1 };   // ਇਹ ਕਮਰਾ ਨਹੀਂ ਹੈ
+    const at = two ? n - 3 : n - 2, spots = two ? [n - 3, n - 2] : [n - 2];
+    const drop = PRESENT.includes(last), bare = t.slice(0, -1);   // after ਨਹੀਂ + verb ਹਾਂ / ਹੈ is usually dropped; ਸੀ never is
+    return { answers: spots.flatMap((i) => drop ? [put(i, bare), put(i, t)] : [put(i, t)]), spots, at, drop };
+  }
+  if (FUTURE.test(last) || isPast(last)) return { answers: [put(n - 1, t)], spots: [n - 1], at: n - 1 };
+  return null;
+}
+function negQ(s) { const g = negate(s); return g && { type: 'neg', ch: s.ch, s, toks: tokens(s.pa), answer: g.answers[0] + '।', answers: g.answers, spots: g.spots, drop: g.drop }; }
+
+// ---------- Answer the lesson's question ----------
+// [question, answer] sentence numbers. Where only one number is given, the answer is the next sentence.
+const ASK = {
+  1: [[0, 2], [1, 3]], 2: [[14, 10], [15, 9]], 3: [[1, 0], [3, 2], [5, 4], [7, 6]], 4: [0, 7], 5: [0, 5, 7, 9, 12, 16], 6: [[5, 4], [9, 0], [13, 7]], 7: [0, 3, 14],
+  8: [[1, 0], [21, 20]], 9: [0, 2, 4, 6, 8, 10, 12, 16, 18, 20], 10: [[1, 0]], 11: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22], 12: [0, 2, 4, 6, 8, 10, 13, 15, 18],
+  13: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22], 14: [0, 2, 4, 7, 9, 11, 13, 15, 17, 19, 21], 15: [0, 2, 4, 6, 9, 11, 13, 15, 18, 21],
+  17: [3, 5, 10, 12, 15, 18, 21, 23, 25], 18: [1, 5, 7, 9, 11, 13, 18, 21], 19: [0, 2, 7, 9, 12, 14], 20: [0, 2, 4, 10, 12, 14, 16], 21: [0, 2, 4, 6, 12, 15, 18, 20], 22: [17, 20, 23]
+};
+const askPairs = (n) => (ASK[n] || []).map((x) => Array.isArray(x) ? x : [x, x + 1]).map(([q, a]) => [CH[n].sents[q], CH[n].sents[a]]);
+const enKey = (e) => enNeutral(e.replace(/\(.*?\)/g, ' ')).replace(/\b(this|that|it)\b/g, 'D').replace(/\b(these|those|they)\b/g, 'DP');
+function askQ(s, a) {
+  // "Yes" and "no" with or without ਜੀ, or left out
+  const lead = a.pa.match(/^(ਹਾਂ|ਨਹੀਂ)( ਜੀ)?, */), rest = lead && a.pa.slice(lead[0].length);
+  const answers = uniq([...sentAnswers(a), ...(lead ? [lead[1] + ' ' + rest, lead[1] + ' ਜੀ ' + rest, rest] : [])]);
+  const others = shuffle(uniq(sentsOf([s.ch]).filter((x) => !/\?/.test(x.pa) && enKey(x.en) !== enKey(a.en)).map((x) => x.pa))).slice(0, 3);
+  return { type: 'ask', ch: s.ch, s, a, answer: a.pa, answers, en: a.en, opts: shuffle([a.pa, ...others]) };
+}
+
+// ---------- Why was it wrong? ----------
+// Nouns from the vocabulary with their gender, plus the plurals the rules give. Only used where the booklet states the gender.
+let _nouns = null;
+function NOUNS() {
+  if (_nouns) return _nouns; _nouns = {};
+  const put = (pa, g, many) => { const x = pa.normalize('NFC'); if (_nouns[x] && _nouns[x].g !== g) _nouns[x].bad = true; else if (!_nouns[x]) _nouns[x] = { g, many }; };
+  for (const w of allWords()) if ((w.g === 'm' || w.g === 'f') && !w.pa.includes(' ')) put(w.pa, w.g, w.g === 'f' ? /ਾਂ$|ਆਂ$/.test(w.pa) : /ੇ$/.test(w.pa));
+  for (const w of allWords()) if ((w.g === 'm' || w.g === 'f') && !w.pa.includes(' ') && !_nouns[w.pa].many) {
+    if (w.g === 'm' && /ਾ$/.test(w.pa) && !['ਭਰਾ', 'ਪਿਤਾ'].includes(w.pa)) put(w.pa.slice(0, -1) + 'ੇ', 'm', true);
+    if (w.g === 'f' && w.pa !== 'ਮਾਤਾ') put(w.pa + (/ੀ$/.test(w.pa) ? 'ਆਂ' : 'ਾਂ'), 'f', true);
+  }
+  return _nouns;
+}
+const AGREE = ['ਦ', 'ਮੇਰ', 'ਸਾਡ', 'ਤੇਰ', 'ਤੁਹਾਡ', 'ਇਹਦ', 'ਉਹਦ', 'ਕਿਹੜ', 'ਕਿੰਨ', 'ਸਾਰ', 'ਕਾਲ', 'ਵੱਡ', 'ਚੰਗ', 'ਸੁਹਣ', 'ਲੰਮ', 'ਹਰ', 'ਚਿੱਟ', 'ਆਪਣ', 'ਛੋਟ', 'ਨਵ'].map((x) => x.normalize('NFC'));
+const ENDING = new RegExp('^(.+?)(ਾਂ?|ੇਂ?|ੀਂ?|ੀਆਂ)$'.normalize('NFC'));
+const agreeing = (t) => { const m = t.match(ENDING); return m && AGREE.includes(m[1]) ? { stem: m[1], end: m[2] === 'ੀਆਂ' ? 'fp' : { 'ਾ': 'ms', 'ੇ': 'mp', 'ੀ': 'fs' }[m[2][0]] } : null; };
+const NUMBERS = /^(ਦੋ|ਤਿੰਨ|ਚਾਰ|ਪੰਜ|ਛੇ|ਸੱਤ|ਅੱਠ|ਨੌਂ|ਦਸ)$/, POSTP = ['ਦਾ', 'ਦੇ', 'ਦੀ', 'ਦੀਆਂ', 'ਨੂੰ', 'ਨੇ', 'ਨਾਲ', 'ਵਿਚ', 'ਵਿਚੋਂ', 'ਤੋਂ', 'ਉੱਤੇ', 'ਉੱਪਰ', 'ਲਈ', 'ਵਾਸਤੇ', 'ਅੰਦਰ'].map((x) => x.normalize('NFC'));
+const P = (x) => `<span class="pa" lang="pa">${esc(x)}</span>`;
+const ONE_MANY = { 'ਮੈਂ': 1, 'ਤੂੰ': 1, 'ਅਸੀਂ': 2, 'ਤੁਸੀਂ': 2 };
+const BE_FOR = { 'ਮੈਂ': ['ਹਾਂ', 'ਸਾਂ', 'ਸੀ'], 'ਅਸੀਂ': ['ਹਾਂ', 'ਸਾਂ', 'ਸੀ'], 'ਤੂੰ': ['ਹੈਂ', 'ਸੈਂ', 'ਸੀ'], 'ਤੁਸੀਂ': ['ਹੋ', 'ਸੋ', 'ਸੀ'] };
+const FUT_FOR = { 'ਮੈਂ': /ਾਂਗ(ਾ|ੀ)$/, 'ਤੂੰ': /ੇਂਗ(ਾ|ੀ)$/, 'ਅਸੀਂ': /ਾਂਗ(ੇ|ੀਆਂ)$/, 'ਤੁਸੀਂ': /ੋਗ(ੇ|ੀਆਂ)$/ };
+
+// Why `got` is wrong where the sentence has toks[i]. Returns html, or '' when no rule settles it.
+function why(toks, i, got, en = '') {
+  const t = toks[i], N = NOUNS(), has = (x) => toks.includes(x); got = normPa(got);
+  if (!got || got === t) return '';
+  const noun = (k) => { const x = N[toks[k]]; return x && !x.bad ? { w: toks[k], ...x } : null; };
+  const subj = Object.keys(BE_FOR).filter(has), p = subj.length === 1 && !has('ਕਿ') ? subj[0] : null;
+  const objPast = toks.some((x) => OBJ_PAST.test(x));
+  const sayNoun = (n, end) => `${P(n.w)} is ${n.g === 'm' ? 'masculine' : 'feminine'}${end[1] === 'p' ? ' and more than one' : ''}`;
+  // the noun agrees with this ending, for certain
+  const fits = (n, end, k) => n.g === end[0] && (end === 'ms' || end === 'fs' ? !n.many : n.many && !(end === 'mp' && POSTP.includes(toks[k + 1])) || end === 'mp' && n.g === 'm' && !POSTP.includes(toks[k + 1]) && (has('ਹਨ') || has('ਸਨ')) && toks.slice(0, k).some((x) => NUMBERS.test(x)));
+
+  // ਮੇਰਾ / ਦਾ / ਕਾਲਾ ... match the noun
+  const a = agreeing(t), b = agreeing(got);
+  if (a && b && a.stem === b.stem) {
+    let k = i + 1; while (k < toks.length && (agreeing(toks[k]) && toks[k] !== 'ਦਾ' && !['ਦੇ', 'ਦੀ', 'ਦੀਆਂ'].includes(toks[k]) || NUMBERS.test(toks[k]))) k++;
+    if (HELPERS.includes(toks[k]) && k === i + 1) k = i - 1;
+    const n = noun(k);
+    if (n && k > i && ['ਜੀ', 'ਸਾਹਿਬ'].includes(toks[k + 1]) && a.end === 'mp') return `${P(toks[k + 1])} shows respect, so it takes the plural: ${P(t)}.`;
+    if (n && k > i && a.end === 'mp' && n.g === 'm' && POSTP.includes(toks[k + 1]) && (!n.many || /ੇ$/.test(n.w))) return `${P(n.w)} is masculine and has ${P(toks[k + 1])} after it, so ${P(a.stem + (a.stem === 'ਨਵ' ? 'ਾਂ' : 'ਾ'))} becomes ${P(t)}.`;
+    if (['ਜੀ', 'ਸਾਹਿਬ'].includes(toks[k + 1])) return '';
+    if (n && fits(n, a.end, k)) return `${sayNoun(n, a.end)}, so ${P(t)}.`;
+    return '';
+  }
+  if (/^ਚਾਹੀਦ/.test(t) && /^ਚਾਹੀਦ/.test(got)) {
+    const n = noun(i - 1), end = { 'ਾ': 'ms', 'ੇ': 'mp', 'ੀ': 'fs', 'ੀਆਂ': 'fp' }[t.slice(5)];
+    return n && end && fits(n, end, i - 1) ? `It matches the thing needed: ${sayNoun(n, end)}, so ${P(t)}.` : '';
+  }
+  // read / ate / drank / put: the verb matches the object
+  if (OBJ_PAST.test(t) && OBJ_PAST.test(got)) {
+    if (toks[i - 1] === 'ਨੂੰ') return `The object has ${P('ਨੂੰ')}, so the verb stays ${P(t)}.`;
+    const n = noun(i - 1), m = t.match(ENDING), end = m && (m[2] === 'ੀਆਂ' ? 'fp' : { 'ਾ': 'ms', 'ੇ': 'mp', 'ੀ': 'fs' }[m[2][0]]);
+    return n && end && fits(n, end, i - 1) ? `This verb matches the object, not the doer: ${sayNoun(n, end)}, so ${P(t)}.` : '';
+  }
+  // am / is / are / was / were
+  if (HELPERS.includes(t) && HELPERS.includes(got) && !(t === 'ਹਾਂ' && i === 0)) {
+    const past = (x) => !PRESENT.includes(x);
+    if (past(t) !== past(got) && isPast(toks[i - 1] || '')) return /\bha(s|ve)\b/i.test(en) && !past(t) ? `"Has" or "have" done something takes ${P(t)}. ${P(got)} would mean "had".` : /\bhad\b/i.test(en) && past(t) ? `"Had" done something takes ${P(t)}. ${P(got)} would mean "has" or "have".` : '';
+    if (past(t) !== past(got)) return past(t) ? `The sentence is about the past, so ${P(t)}. ${P(got)} is for now.` : `The sentence is about now, so ${P(t)}. ${P(got)} is for the past.`;
+    if (p && !objPast && BE_FOR[p].includes(t)) return t === 'ਸੀ' ? `${P(p)} goes with ${P(BE_FOR[p][1])} or ${P('ਸੀ')}.` : `${P(p)} goes with ${P(t)}.`;
+    if (p) return '';
+    const owner = Object.keys(BE_FOR).filter((x) => BE_FOR[x].includes(got) && !BE_FOR[x].slice(2).includes(got));
+    if (owner.length) return `${P(got)} goes with ${owner.map(P).join(' and ')}.`;
+    const honour = ['ਜੀ', 'ਸਾਹਿਬ'].find((h) => toks.some((x, k) => x === h && k > 0 && k < i && !['ਹਾਂ', 'ਨਹੀਂ'].includes(toks[k - 1])));
+    if (['ਹਨ', 'ਸਨ'].includes(t) && honour && !objPast) return `${P(honour)} shows respect, so the verb is plural: ${P(t)}.`;
+    if (['ਹਨ', 'ਸਨ'].includes(t) && /\b(are|were|these|those|they)\b/i.test(en) && !objPast) return `It is more than one, so ${P(t)}.`;
+    if (['ਹੈ', 'ਸੀ'].includes(t) && /\b(is|was)\b/i.test(en) && !/\b(are|were)\b/i.test(en)) return `It is only one, so ${P(t)}.`;
+    return '';
+  }
+  // the right number, but a man's form where the sentence is about a woman, or the other way round
+  const forWhom = () => /(ੀ|ਈ|ੀਆਂ|ਈਆਂ)$/.test(t) ? 'a woman' : 'a man';
+  // future endings
+  if (p && FUT_FOR[p].test(t) && FUTURE.test(got)) { const f = (genderSwap(t) || [])[0]; return f === got ? `This sentence is about ${forWhom()}, so ${P(t)}.` : f ? `With ${P(p)} the future is ${P(t)} or ${P(f)}.` : ''; }
+  // ਰਿਹਾ, ਪੜ੍ਹਦਾ, ਗਿਆ: one person or many
+  const moving = (x) => PROG.includes(x) || PAST_GO.test(x) || isVerbish(x);
+  if (p && !objPast && moving(t) && moving(got) && !toks.some((x) => /ਨੂੰ$/.test(x))) {
+    const f = (genderSwap(t) || [])[0], m = t.match(ENDING), many = PROG.includes(t) ? ['ਰਹੇ', 'ਰਹੀਆਂ'].includes(t) : /(ੇ|ਏ|ੀਆਂ|ਈਆਂ)$/.test(t);
+    if (!f || (ONE_MANY[p] === 2) !== many) return '';
+    if (f === got) return ONE_MANY[p] === 1 ? `This sentence is about ${forWhom()}, so ${P(t)}.` : '';
+    return ONE_MANY[p] === 1 ? `${P(p)} is one person, so ${P(t)} or ${P(f)}.` : p === 'ਤੁਸੀਂ' ? `${P(p)} always takes the plural, so ${P(t)}${/ੀਆਂ$/.test(t) ? '' : ` (or ${P(f)} for a group of women)`}.` : `${P(p)} is more than one, so ${P(t)} or ${P(f)}.`;
+  }
+  if (t === 'ਇਹ' && got === 'ਉਹ' && /\b(this|these|here)\b/i.test(en)) return `"This" and "these" are ${P('ਇਹ')}. ${P('ਉਹ')} is for things farther away.`;
+  if (t === 'ਉਹ' && got === 'ਇਹ' && /\b(that|those|there)\b/i.test(en)) return `"That" and "those" are ${P('ਉਹ')}. ${P('ਇਹ')} is for things nearby.`;
+  if (/^(ਮੈਨੂੰ|ਸਾਨੂੰ|ਤੈਨੂੰ|ਤੁਹਾਨੂੰ)$/.test(t) && BE_FOR[got]) return `This sentence needs the "to me, to you" form, so ${P(t)}.`;
+  // another word altogether: say what it means
+  const w = allWords().find((x) => x.pa === got), right = allWords().find((x) => x.pa === t);
+  if (w && right && !sameMeaning(w, right) && !(familyOf(t, CHAPTERS.map((c) => c.n)) || []).includes(got)) return `${P(got)} means "${esc(w.en)}".`;
+  return '';
+}
+// Reasons for a whole typed sentence: the first two that a rule settles.
+function whySent(typed, answer, en = '') {
+  const a = tokens(typed), b = tokens(answer), ks = altKinds(b, en), out = []; let bi = 0;
+  const ops = lcs(a, b);
+  for (let k = 0; k < ops.length; k++) {
+    const o = ops[k];
+    if (o[0] === '=') { bi++; continue; }
+    if (o[0] === '+') { bi++; continue; }
+    const pr = a.indexOf('ਨੇ') > 0 && o[1] === 'ਨੇ' && a.find((x, i) => a[i + 1] === 'ਨੇ' && BE_FOR[x]);
+    if (pr) out.push(`${P(pr)} never takes ${P('ਨੇ')}.`);
+    if (ops[k + 1] && ops[k + 1][0] === '+') {
+      const ok = Object.keys(ks[bi] || {}).some((x) => ks[bi][x] !== 'avoid' && lenient(x) === lenient(o[1]));
+      if (!ok && lenient(o[1]) !== lenient(b[bi])) out.push(why(b, bi, o[1], en));
+      bi++; k++;
+    }
+  }
+  return uniq(out.filter(Boolean)).slice(0, 2).join('<br>');
+}
+// The reason box shown under a mistake, with the chapter's grammar note to open.
+const noteHtml = (n) => esc(CH[n].note).replace(/([\u0A00-\u0A7F][\u0A00-\u0A7F\s/]*)/g, '<span class="pa" lang="pa">$1</span>');
+function whyBox(q, html) {
+  return html ? `<div class="why"><div class="eyebrow">Why</div><div>${html}</div><details><summary>Chapter ${q.ch} note</summary><p class="sm">${noteHtml(q.ch)}</p></details></div>` : '';
+}
 // ---------- Games: question generators and the practice-session runner ----------
 'use strict';
 
@@ -1250,6 +1498,9 @@ const GAMES = {
   write: { name: 'Write it', desc: 'English → Punjabi, every letter checked', writes: true },
   translate: { name: 'Translate', desc: 'Punjabi → English sentences' },
   unscramble: { name: 'Unscramble', desc: 'Put words or letters in order', writes: true },
+  neg: { name: 'Make it negative', desc: 'Turn a sentence into "not"', writes: true },
+  ask: { name: 'Answer the question', desc: 'Answer the lesson\'s question in Punjabi', writes: true },
+  cell: { name: 'Grammar tables', desc: 'Fill in the missing form', writes: true },
   match: { name: 'Match pairs', desc: 'Match words to their meaning' },
   gender: { name: 'Gender sort', desc: 'Masculine or feminine?' }
 };
@@ -1302,6 +1553,47 @@ function blankQ(s, c, pool) {
   return { type: 'blank', ch: s.ch, s, i: c.i, toks, answer: t, answers: c.answers, right, opts: shuffle([...right, ...shuffle(c.wrong).slice(0, 4 - right.length)]) };
 }
 
+// Question makers: one word or sentence in, one question out. My mistakes uses these to rebuild a missed question.
+const MAKE = {
+  writeWord(w, pool) {
+    const answers = wordAnswers(w);
+    const others = shuffle(uniq(wordsOf(uniq([w.ch, ...pool])).filter((x) => !answers.includes(x.pa) && !sameMeaning(w, x)).map((x) => x.pa))).slice(0, 3);
+    return { type: 'write', ch: w.ch, wid: w.id, prompt: enLabel(w), answer: w.pa, answers, opts: shuffle([w.pa, ...others]), word: true };
+  },
+  writeSent(s) {
+    const toks = tokens(s.pa);
+    return { type: 'write', ch: s.ch, sid: s.id, prompt: youHint(s.pa, s.en), en: s.en, answer: s.pa, answers: sentAnswers(s), toks, tiles: shuffle(toks.map((t, k) => ({ t, k }))) };
+  },
+  translate(s, pool) {
+    const others = shuffle(uniq(sentsOf(uniq([s.ch, ...pool])).filter((x) => enKey(x.en) !== enKey(s.en)).map((x) => x.en))).slice(0, 3);
+    return { type: 'translate', ch: s.ch, s, answer: s.en, opts: shuffle([s.en, ...others]) };
+  },
+  orderSent(s) {
+    const toks = tokens(s.pa); let tiles, n = 0;
+    do { tiles = shuffle(toks.map((t, k) => ({ t, k }))); } while (tiles.map((x) => x.t).join(' ') === toks.join(' ') && n++ < 10);
+    const same = toks.slice().sort().join(' ');
+    const orders = uniq([toks.join(' '), ...sentsOf([s.ch]).map((x) => tokens(x.pa)).filter((x) => x.slice().sort().join(' ') === same).map((x) => x.join(' '))]);
+    return { type: 'unscramble', ch: s.ch, sid: s.id, toks, tiles, answer: s.pa, en: s.en, orders };
+  },
+  orderWord(w) {
+    const g = graphemes(w.pa); let tiles, n = 0;
+    do { tiles = shuffle(g.map((t, k) => ({ t, k }))); } while (tiles.map((x) => x.t).join('') === w.pa && n++ < 10);
+    return { type: 'unscramble', ch: w.ch, wid: w.id, toks: g, tiles, answer: w.pa, en: enLabel(w), letters: true };
+  },
+  match(pool, first) {
+    const ws = []; const seenEn = new Set(), seenPa = new Set();
+    for (const w of [...(first ? [first] : []), ...shuffle(wordsOf(pool))]) { if (seenEn.has(w.en) || seenPa.has(w.pa) || ws.some((x) => sameMeaning(x, w) || sameMeaning(w, x))) continue; seenEn.add(w.en); seenPa.add(w.pa); ws.push(w); if (ws.length === 5) break; }
+    if (ws.length < 3) return null;
+    return { type: 'match', ch: ws[0].ch, ws, left: shuffle(ws), right: shuffle(ws) };
+  },
+  gender: (w) => ({ type: 'gender', ch: w.ch, w, answer: w.g })
+};
+// Try random picks until one is new and makes a question.
+function tryFor(list, used, tag, make) {
+  for (const x of shuffle(list).slice(0, 60)) { if (used.has(x.id + tag)) continue; const q = make(x); if (!q) continue; used.add(x.id + tag); return q; }
+  return null;
+}
+
 const GEN = {
   flash(pool, used) {
     const due = dueCards(pool).filter((id) => !used.has(id));
@@ -1319,68 +1611,75 @@ const GEN = {
     return null;
   },
   write(pool, used) {
-    for (let tries = 0; tries < 30; tries++) {
-      if (Math.random() < 0.45) {
-        const w = pick(wordsOf(pool)); if (used.has(w.id)) continue; used.add(w.id);
-        const answers = wordAnswers(w);
-        const others = shuffle(uniq(wordsOf(pool).filter((x) => !answers.includes(x.pa) && !sameMeaning(w, x)).map((x) => x.pa))).slice(0, 3);
-        return { type: 'write', ch: w.ch, prompt: enLabel(w), answer: w.pa, answers, opts: shuffle([w.pa, ...others]), word: true };
-      }
-      const s = pick(sentsOf(pool)); if (used.has(s.id + 'w')) continue; used.add(s.id + 'w');
-      const toks = tokens(s.pa); if (toks.length > 10) continue;
-      return { type: 'write', ch: s.ch, prompt: youHint(s.pa, s.en), en: s.en, answer: s.pa, answers: sentAnswers(s), toks, tiles: shuffle(toks.map((t, k) => ({ t, k }))) };
-    }
-    return null;
+    const word = () => tryFor(wordsOf(pool), used, '', (w) => MAKE.writeWord(w, pool));
+    const sent = () => tryFor(sentsOf(pool).filter((s) => tokens(s.pa).length <= 10), used, 'w', MAKE.writeSent);
+    return Math.random() < 0.45 ? word() || sent() : sent() || word();
   },
-  translate(pool, used) {
-    for (let tries = 0; tries < 30; tries++) {
-      const s = pick(sentsOf(pool)); if (used.has(s.id + 't')) continue; used.add(s.id + 't');
-      const key = (e) => enNeutral(e.replace(/\(.*?\)/g, ' ')).replace(/\b(this|that|it)\b/g, 'D').replace(/\b(these|those|they)\b/g, 'DP');
-      const others = shuffle(uniq(sentsOf(pool).filter((x) => key(x.en) !== key(s.en)).map((x) => x.en))).slice(0, 3);
-      return { type: 'translate', ch: s.ch, s, answer: s.en, opts: shuffle([s.en, ...others]) };
-    }
-    return null;
-  },
+  translate: (pool, used) => tryFor(sentsOf(pool), used, 't', (s) => MAKE.translate(s, pool)),
   unscramble(pool, used) {
-    for (let tries = 0; tries < 30; tries++) {
-      if (Math.random() < 0.6) {
-        const s = pick(sentsOf(pool)); const toks = tokens(s.pa);
-        if (toks.length < 3 || toks.length > 9 || used.has(s.id + 'u')) continue; used.add(s.id + 'u');
-        let tiles; do { tiles = shuffle(toks.map((t, k) => ({ t, k }))); } while (tiles.map((x) => x.t).join(' ') === toks.join(' '));
-        const same = toks.slice().sort().join(' ');
-        const orders = uniq([toks.join(' '), ...sentsOf([s.ch]).map((x) => tokens(x.pa)).filter((x) => x.slice().sort().join(' ') === same).map((x) => x.join(' '))]);
-        return { type: 'unscramble', ch: s.ch, toks, tiles, answer: s.pa, en: s.en, orders };
-      }
-      const w = pick(wordsOf(pool).filter(single)); if (!w) continue;
-      const g = graphemes(w.pa); if (g.length < 3 || g.length > 8 || used.has(w.id + 'u')) continue; used.add(w.id + 'u');
-      let tiles; let n = 0; do { tiles = shuffle(g.map((t, k) => ({ t, k }))); } while (tiles.map((x) => x.t).join('') === w.pa && n++ < 10);
-      return { type: 'unscramble', ch: w.ch, toks: g, tiles, answer: w.pa, en: enLabel(w), letters: true };
-    }
-    return null;
+    const sent = () => tryFor(sentsOf(pool).filter((s) => { const n = tokens(s.pa).length; return n >= 3 && n <= 9; }), used, 'u', MAKE.orderSent);
+    const word = () => tryFor(wordsOf(pool).filter((w) => { const n = single(w) ? graphemes(w.pa).length : 0; return n >= 3 && n <= 8; }), used, 'u', MAKE.orderWord);
+    return Math.random() < 0.6 ? sent() || word() : word() || sent();
   },
-  match(pool) {
-    const ws = []; const seenEn = new Set(), seenPa = new Set();
-    for (const w of shuffle(wordsOf(pool))) { if (seenEn.has(w.en) || seenPa.has(w.pa) || ws.some((x) => sameMeaning(x, w) || sameMeaning(w, x))) continue; seenEn.add(w.en); seenPa.add(w.pa); ws.push(w); if (ws.length === 5) break; }
-    if (ws.length < 3) return null;
-    return { type: 'match', ch: ws[0].ch, ws, left: shuffle(ws), right: shuffle(ws) };
-  },
-  gender(pool, used) {
-    const ns = wordsOf(pool).filter((w) => (w.g === 'm' || w.g === 'f') && !used.has(w.id + 'g'));
-    if (!ns.length) return null; const w = pick(ns); used.add(w.id + 'g');
-    return { type: 'gender', ch: w.ch, w, answer: w.g };
-  }
+  neg: (pool, used) => tryFor(sentsOf(pool), used, 'n', negQ),
+  ask: (pool, used) => tryFor(pool.flatMap(askPairs).map(([q, a]) => ({ id: q.id, q, a })), used, 'a', (x) => askQ(x.q, x.a)),
+  cell: (pool, used) => tryFor(TABLES.filter((t) => pool.includes(t.ch)).flatMap((t) => tableCells(t).map(([r, c]) => ({ id: [t.id, r, c].join(':'), t, r, c }))), used, 'c', (x) => cellQ(x.t.id, x.r, x.c)),
+  match: (pool) => MAKE.match(pool),
+  gender: (pool, used) => tryFor(wordsOf(pool).filter((w) => w.g === 'm' || w.g === 'f'), used, 'g', MAKE.gender)
 };
+// Does this chapter have anything for the game?
+const hasGame = (g, n) => g === 'neg' ? CH[n].sents.some(negate) : g === 'ask' ? !!ASK[n] : g === 'cell' ? TABLES.some((t) => t.ch === n) : true;
 
-// Build a mixed list of questions for the chosen chapters and games.
+// Build a mixed list of questions for the chosen chapters and games. A game with nothing left is dropped.
 function buildSession(chapters, games, len) {
-  const used = new Set(), qs = []; let k = 0, misses = 0;
-  const gs = games.filter((g) => GEN[g]);
-  while (qs.length < len && misses < gs.length * 6) {
-    const g = gs[k++ % gs.length]; const q = GEN[g](chapters, used);
-    if (q) qs.push(q); else misses++;
+  const used = new Set(), qs = []; let k = 0, gs = games.filter((g) => GEN[g] && chapters.some((n) => hasGame(g, n)));
+  while (qs.length < len && gs.length) {
+    const g = gs[k % gs.length], q = GEN[g](chapters, used) || GEN[g](chapters, used);
+    if (q) { qs.push(q); k++; } else gs = gs.filter((x) => x !== g);
   }
   return qs;
 }
+// A mock test goes round the chapters evenly and mixes every kind of written question.
+const MOCK_GAMES = ['write', 'blank', 'translate', 'neg', 'ask', 'unscramble'];
+function buildMock(chapters, len) {
+  const used = new Set(), qs = []; let round = [], k = 0, dry = 0;
+  while (qs.length < len && dry < 200) {
+    if (!round.length) round = shuffle(chapters);
+    const n = round.pop(); let q = null;
+    for (let j = 0; j < MOCK_GAMES.length && !q; j++) { const g = MOCK_GAMES[(k + j) % MOCK_GAMES.length]; if (hasGame(g, n)) { q = GEN[g]([n], used); if (q) k += j + 1; } }
+    if (q) qs.push(q); else dry++;
+  }
+  return shuffle(qs);
+}
+
+// ---------- My mistakes: each missed question is kept by a short key until it has been right twice ----------
+function missKey(q) {
+  return { flash: () => 'f|' + q.id, blank: () => 'b|' + q.s.id + '|' + q.i, write: () => q.word ? 'w|' + q.wid : 's|' + q.sid, translate: () => 't|' + q.s.id, unscramble: () => (q.letters ? 'l|' + q.wid : 'u|' + q.sid),
+    neg: () => 'n|' + q.s.id, ask: () => 'a|' + q.s.id, cell: () => ['c', q.tid, q.r, q.c].join('|'), gender: () => 'g|' + q.w.id }[q.type]?.() || null;
+}
+function fromKey(key) {
+  const [k, id, x, y] = key.split('|'), it = k === 'c' ? null : itemById(...id.split(':')); if (k !== 'c' && !it) return null;
+  const pool = it ? [it.ch] : [];
+  switch (k) {
+    case 'f': return { type: 'flash', id, ch: it.ch };
+    case 'b': { const at = (p) => blankSpots(it, p).find((c) => c.i === +x), c = at(pool) || at(CHAPTERS.map((c) => c.n)); return c ? blankQ(it, c, pool) : null; }
+    case 'w': return MAKE.writeWord(it, pool);
+    case 's': return MAKE.writeSent(it);
+    case 't': return MAKE.translate(it, pool);
+    case 'l': return MAKE.orderWord(it);
+    case 'u': return MAKE.orderSent(it);
+    case 'n': return negQ(it);
+    case 'a': { const p = askPairs(it.ch).find(([s]) => s === it); return p ? askQ(...p) : null; }
+    case 'c': return cellQ(id, +x, +y);
+    case 'm': return MAKE.match(pool, it);
+    case 'g': return MAKE.gender(it);
+  }
+  return null;
+}
+const MISS_RIGHTS = 2;
+function missAdd(key, ch) { S.miss[key] = { ch, ok: 0, at: Date.now() }; }
+function missHit(key) { const m = S.miss[key]; if (m && ++m.ok >= MISS_RIGHTS) delete S.miss[key]; }
+const missList = () => Object.keys(S.miss).sort((a, b) => S.miss[a].at - S.miss[b].at).map((key) => ({ key, ...S.miss[key] }));
 // ---------- Screens ----------
 'use strict';
 
@@ -1393,6 +1692,7 @@ const ICON = {
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>', back: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>',
   check: '<path d="M5 12l5 5 9-10"/>', gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  star: '<path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>', table: '<path d="M3 5h18v14H3zM3 10h18M9 10v9M15 10v9"/>', redo: '<path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 3.5v5h5"/>',
   flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1.5 1 3 0 3-4z"/>'
 };
 const icon = (k, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -1418,24 +1718,31 @@ const setPct = (chs) => { const v = chs.map(mastery).filter((x) => x != null); r
 
 // ---------- Home ----------
 function viewHome() {
-  const due = dueCards().length, started = startedChapters(), st = streak();
+  const due = dueCards().length, started = startedChapters(), st = streak(), missN = Object.keys(S.miss).length, starN = starItems().length;
   const last = S.lastCh && CH[S.lastCh];
   page(`
     <header class="row between">
       <div><h1 class="hello pa" lang="pa">ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ!</h1><p class="muted">${started.length} of 22 chapters started</p></div>
       <div class="row gap8">${st ? `<span class="pill accent">${icon('flame', 16)}${st} day${st > 1 ? 's' : ''}</span>` : ''}<a class="iconbtn" href="#/settings" aria-label="Settings">${icon('gear', 20)}</a></div>
     </header>
+    ${backupDue() ? `<section class="warn"><b>Save a backup?</b><p class="sm">Your progress is only on this phone. ${S.backup.at ? 'The last backup was ' + Math.round((Date.now() - S.backup.at) / DAY) + ' days ago.' : 'There is no backup yet.'}</p><div class="row gap10"><button class="btn ghost" id="blater">Later</button><button class="btn grow" id="bnow">Save backup</button></div></section>` : ''}
     <section class="hero">
-      ${due ? `<div class="row base gap10"><div class="big">${due}</div><div><b>card${due > 1 ? 's' : ''} to review</b><br><span class="soft">from ${uniq(dueCards().map((id) => id.split(':')[0])).length} chapter(s)</span></div></div>
+      ${due ? `<div class="row base gap10"><div class="big">${due}</div><div><b>card${due > 1 ? 's' : ''} to review</b><br><span class="soft">from ${((k) => k + (k > 1 ? ' chapters' : ' chapter'))(uniq(dueCards().map((id) => id.split(':')[0])).length)}</span></div></div>
       <a class="btn light" href="#/review">Start review</a>`
       : `<div><b>No reviews due right now.</b><br><span class="soft">${started.length ? 'Cards come back when they are due. Learn something new below.' : 'Open a chapter to start learning its words.'}</span></div>
       <a class="btn light" href="#/chapters">${started.length ? 'Pick chapters' : 'Open chapters'}</a>`}
     </section>
+    <nav class="tools" aria-label="Tools"><a class="card" href="#/mistakes">${icon('redo')}<b>Mistakes</b><span class="muted xs">${missN ? missN + ' to fix' : 'none waiting'}</span></a>
+      <a class="card" href="#/tables">${icon('table')}<b>Tables</b><span class="muted xs">grammar</span></a><a class="card" href="#/search">${icon('search')}<b>Search</b><span class="muted xs">and stars</span></a></nav>
     ${last ? `<section><h2>Continue</h2><a class="card row gap14" href="#/ch/${last.n}"><span class="badge amber">${last.n}</span><span class="grow"><b>${esc(last.en)}</b><br>${pa(last.pa)}<br><span class="muted sm">${knownLabel(mastery(last.n))}</span></span>${icon('next', 20)}</a></section>` : ''}
     <section><div class="row between base"><h2>My practice sets</h2><a class="link" href="#/chapters">+ New set</a></div>
+      ${starN ? `<button class="card row gap12 full" id="stars"><span class="grow left"><b>Starred</b><br><span class="muted sm">${starN} word${starN > 1 ? 's and sentences' : ' or sentence'}</span></span><span class="link">Practise</span></button>` : ''}
       ${S.sets.length ? S.sets.map((s) => `<a class="card row gap12" href="#/setup/set/${s.id}"><span class="grow"><b>${esc(s.name)}</b><br><span class="muted sm">Chapters ${chRange(s.chapters)} · ${knownLabel(setPct(s.chapters))}</span></span><span class="link">Practise</span></a>`).join('')
       : '<p class="muted">Pick chapters on the Chapters tab and save them as a set.</p>'}
     </section>`, 'home');
+  on(app(), '#stars', 'click', () => practiseStars('#/'));
+  on(app(), '#bnow', 'click', () => saveBackup(viewHome));
+  on(app(), '#blater', 'click', () => { S.backup.snooze = Date.now() + 7 * DAY; save(); viewHome(); });
 }
 
 // ---------- Chapters list (pick to practise) ----------
@@ -1474,18 +1781,21 @@ function viewChapter(n) {
   const c = CH[n]; if (!c) return go('#/chapters');
   if (S.lastCh !== n) { S.lastCh = n; save(); }
   const tabs = ['learn', 'words', 'games'].map((t) => `<button role="tab" aria-selected="${chTab === t}" data-t="${t}">${{ learn: 'Learn', words: 'Words', games: 'Games' }[t]}</button>`).join('');
-  const due = dueCards([n]).length, fresh = newCards([n], 999).length;
+  const due = dueCards([n]).length, sdue = dueCards([n]).filter((id) => isSent(cardWord(id))).length, fresh = newCards([n], 999).length;
   let body = '';
-  if (chTab === 'learn') body = `<div class="card note"><div class="eyebrow">Grammar note</div><p>${esc(c.note).replace(/([\u0A00-\u0A7F][\u0A00-\u0A7F\s/]*)/g, '<span class="pa" lang="pa">$1</span>')}</p></div>
+  if (chTab === 'learn') body = `<div class="card note"><div class="eyebrow">Grammar note</div><p>${noteHtml(n)}</p></div>
+      ${TABLES.filter((t) => t.ch === n).map((t) => `<a class="card row gap12" href="#/tables/${t.id}">${icon('table', 20)}<span class="grow"><b>${esc(t.name)}</b><br><span class="muted sm">Grammar table</span></span>${icon('next', 18)}</a>`).join('')}
       <div class="eyebrow mt">From the booklet</div>${c.sents.map((s) => `<button class="card sent" aria-expanded="false"><span class="pa big2" lang="pa">${esc(s.pa)}</span><span class="en muted">${esc(s.en)}</span></button>`).join('')}`;
-  else if (chTab === 'words') body = c.words.map((w) => `<div class="card row gap12 word"><span class="pa grow wpa" lang="pa">${esc(w.pa)}</span><span class="muted">${esc(w.en)}</span>${w.g === 'm' || w.g === 'f' ? `<span class="g ${w.g}" title="${w.g === 'm' ? 'masculine' : 'feminine'}">${w.g}</span>` : '<span class="g none"></span>'}</div>`).join('');
-  else body = `<a class="card row gap12" href="#/review/${n}"><span class="grow"><b>Flashcards</b><br><span class="muted sm">${due} due · ${fresh} not yet learned</span></span>${icon('next', 18)}</a>` +
-    GAME_KEYS.filter((g) => g !== 'flash').map((g) => `<button class="card row gap12 full" data-g="${g}"><span class="grow left"><b>${GAMES[g].name}</b><br><span class="muted sm">${GAMES[g].desc}</span></span>${icon('next', 18)}</button>`).join('') +
+  else if (chTab === 'words') body = c.words.map((w) => `<div class="card row gap12 word"><span class="pa grow wpa" lang="pa">${esc(w.pa)}</span><span class="muted">${esc(w.en)}</span>${w.g === 'm' || w.g === 'f' ? `<span class="g ${w.g}" title="${w.g === 'm' ? 'masculine' : 'feminine'}">${w.g}</span>` : '<span class="g none"></span>'}${starBtn(w.id)}</div>`).join('');
+  else body = `<a class="card row gap12" href="#/review/${n}"><span class="grow"><b>Flashcards</b><br><span class="muted sm">${due - sdue} due · ${fresh} not yet learned</span></span>${icon('next', 18)}</a>
+      <a class="card row gap12" href="#/review/${n}/s"><span class="grow"><b>Sentence reviews</b><br><span class="muted sm">${sdue} due · ${newSentCards([n], 999).length} not yet learned</span></span>${icon('next', 18)}</a>` +
+    GAME_KEYS.filter((g) => g !== 'flash' && hasGame(g, n)).map((g) => `<button class="card row gap12 full" data-g="${g}"><span class="grow left"><b>${GAMES[g].name}</b><br><span class="muted sm">${GAMES[g].desc}</span></span>${icon('next', 18)}</button>`).join('') +
     `<button class="btn mt" id="mix">Mixed practice · 20 questions</button>`;
   page(`<a class="back" href="#/chapters">${icon('back', 18)}Chapters</a>
     <header class="row gap14"><span class="badge teal lg">${n}</span><div><h1 class="h2">${esc(c.en)}</h1>${pa(c.pa)}<div class="muted sm">${knownLabel(mastery(n))} · ${c.words.length} words · ${c.sents.length} sentences</div></div></header>
     <div class="seg" role="tablist">${tabs}</div><div class="list">${body}</div>`, 'chapters');
   on(app(), '.seg button', 'click', (el) => { chTab = el.dataset.t; viewChapter(n); });
+  wireStars(app());
   on(app(), '.sent', 'click', (el) => { el.classList.toggle('open'); el.setAttribute('aria-expanded', el.classList.contains('open')); });
   on(app(), '[data-g]', 'click', (el) => startSession([n], [el.dataset.g], S.setup.mode, 10, c.en, '#/ch/' + n));
   on(app(), '#mix', 'click', () => startSession([n], S.setup.games, S.setup.mode, 20, c.en, '#/ch/' + n));
@@ -1502,8 +1812,8 @@ function viewSetup(setId) {
     page(`<header><h1>Practice</h1></header>
       <section class="card"><b>Pick some chapters first</b><p class="muted">Tick chapters on the Chapters tab, or choose a saved set.</p><a class="btn" href="#/chapters">Choose chapters</a></section>
       ${S.sets.map((s) => `<a class="card row gap12" href="#/setup/set/${s.id}"><span class="grow"><b>${esc(s.name)}</b><br><span class="muted sm">Chapters ${chRange(s.chapters)}</span></span><span class="link">Use</span></a>`).join('')}
-      <section class="card teal"><b>Written mock test</b><p class="soft">Booklet-style questions from every chapter you have started, typed or on paper.</p><button class="btn light" id="mock">Start mock test</button></section>`, 'setup');
-    on(app(), '#mock', 'click', mockTest);
+      <section class="card teal"><b>Written mock test</b><p class="soft">Like the exam: nothing is marked until the end. Typed or on paper.</p><a class="btn light" href="#/mock">Set up a test</a></section>`, 'setup');
+    
     return;
   }
   const words = chs.reduce((a, n) => a + CH[n].words.length, 0), sents = chs.reduce((a, n) => a + CH[n].sents.length, 0);
@@ -1530,11 +1840,6 @@ function viewSetup(setId) {
   on(app(), '#del', 'click', () => { if (confirm('Delete the set "' + set.name + '"? Your progress is kept.')) { S.sets = S.sets.filter((s) => s !== set); save(); go('#/'); } });
   on(app(), '#saveset', 'click', () => askName('Name this practice set', '', (name) => { const s = { id: 's' + Date.now(), name, chapters: [...chs] }; S.sets.push(s); save(); go('#/setup/set/' + s.id); }));
 }
-function mockTest() {
-  let chs = startedChapters(); if (!chs.length) chs = CHAPTERS.map((c) => c.n);
-  startSession(chs, ['blank', 'write', 'translate', 'unscramble'], S.setup.mode === 'tap' ? 'type' : S.setup.mode, 30, 'Written mock test', '#/progress');
-}
-
 // ---------- Progress ----------
 function viewProgress() {
   const known = CHAPTERS.reduce((a, c) => a + knownWords(c.n), 0), total = CHAPTERS.reduce((a, c) => a + c.words.length, 0);
@@ -1550,26 +1855,177 @@ function viewProgress() {
       <div class="legend xs"><span><i class="hi"></i>80%+</span><span><i class="mid"></i>50–79%</span><span><i class="lo"></i>under 50%</span><span><i class="none"></i>not started</span></div></section>
     ${weak.length ? `<div class="warn sm"><b>Weakest:</b> ${weak.map((x) => 'Ch ' + x.n + ' ' + esc(CH[x.n].en.toLowerCase())).join(' and ')}. Practise these next.</div>` : ''}
     <section class="card teal"><div class="row between base"><b>Written mock test</b>${S.lastMock ? `<span class="soft sm">Last: ${S.lastMock.score}%</span>` : ''}</div>
-      <p class="soft sm">Booklet-style questions from every chapter you have started: fill the blank, write it, translate, unscramble.</p><button class="btn light" id="mock">Start mock test</button></section>`, 'progress');
-  on(app(), '#mock', 'click', mockTest);
+      <p class="soft sm">Like the exam: nothing is marked until the end. Then a score by chapter and question type.</p><a class="btn light" href="#/mock">${S.mocks.length ? 'New test and past scores' : 'Set up a test'}</a></section>`, 'progress');
+  
 }
 
 // ---------- Settings / backup ----------
 function viewSettings() {
   page(`<a class="back" href="#/">${icon('back', 18)}Home</a><header><h1>Settings</h1></header>
+    <section class="card"><h2>Appearance</h2>${segment('theme', [['auto', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']], S.theme, 'Appearance')}</section>
     <section class="card"><h2>Typing Punjabi on iPhone</h2><ol class="sm steps"><li>Open the iPhone <b>Settings</b> app → General → Keyboard → Keyboards → Add New Keyboard → <b>Punjabi</b>.</li><li>In the app, tap the globe key on the keyboard to switch to Gurmukhi.</li><li>Vowel signs (ਾ ਿ ੀ ੁ ੂ ੇ ੈ ੋ ੌ) are on the keyboard next to the letters; hold a key for more.</li></ol>
       <label class="sm" for="try">Try it here:</label><input id="try" lang="pa" class="pa answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ"></section>
     <section class="card"><h2>Finger writing</h2><p class="sm muted">In Type mode, tap ✍️ to draw letters with your finger. Each time you pick the right letter, the app learns your handwriting a little more.
       ${Object.keys(S.hand || {}).length ? `It has learned ${Object.values(S.hand).reduce((a, l) => a + l.length, 0)} of your drawings.` : ''}</p>
       ${Object.keys(S.hand || {}).length ? '<button class="btn ghost" id="forget">Forget my handwriting</button>' : ''}</section>
-    <section class="card"><h2>Add to Home Screen</h2><p class="sm muted">In Safari, tap the Share button, then <b>Add to Home Screen</b>. It then opens like an app and keeps your progress.</p></section>
-    <section class="card"><h2>Backup</h2><p class="sm muted">Progress is saved on this phone only. Copy a backup now and then, and paste it back on a new phone.</p>
-      <div class="row gap10"><button class="btn ghost grow" id="copy">Copy backup</button><button class="btn ghost grow" id="restore">Restore</button></div></section>
+    <section class="card"><h2>Add to Home Screen</h2><p class="sm muted">In Safari, tap the Share button, then <b>Add to Home Screen</b>. It then opens like an app and keeps your progress. The Home Screen app starts empty: if you already have progress in Safari, save a backup file there first and restore it in the app.</p></section>
+    <section class="card"><h2>Backup</h2><p class="sm muted">Progress is kept only on this phone. Save a backup file to iCloud Drive or Files, and open it here to bring everything back or move to a new phone.</p>
+      <p class="sm">${S.backup.at ? 'Last backup: ' + new Date(S.backup.at).toLocaleDateString('en-CA') : 'No backup saved yet.'}</p>
+      <div class="col gap10"><button class="btn" id="bfile">Save backup file</button><label class="btn ghost" for="bopen">Restore from a file</label><input type="file" id="bopen" class="hidefile" accept=".json,.txt,application/json,text/plain">
+      <button class="link btnlink" id="restore">Paste a copied backup instead</button></div></section>
+    <section class="card"><h2>No internet</h2><p class="sm muted">After you open the app once online, it also opens and works offline. Open it once from the Home Screen icon too, so that copy is saved.</p></section>
     <section class="card"><h2>Start over</h2><p class="sm muted">Clears every card, score and set on this phone.</p><button class="btn ghost danger" id="reset">Reset all progress</button></section>`);
-  on(app(), '#copy', 'click', async () => { const txt = JSON.stringify(S); try { await navigator.clipboard.writeText(txt); toast('Backup copied. Paste it into Notes to keep it.'); } catch (e) { prompt('Copy this backup:', txt); } });
-  on(app(), '#restore', 'click', () => { const t = prompt('Paste a backup here:'); if (!t) return; try { const s = JSON.parse(t); if (s.v !== 1) throw 0; S = Object.assign(DEFAULT_STATE(), s); save(); toast('Backup restored'); go('#/'); } catch (e) { toast('That is not a valid backup'); } });
+  on(app(), '[data-theme]', 'click', (el) => { S.theme = el.dataset.theme; save(); applyTheme(); viewSettings(); });
+  on(app(), '#bfile', 'click', () => saveBackup(viewSettings));
+  on(app(), '#bopen', 'change', async (el) => { const f = el.files[0]; el.value = ''; if (f) restoreBackup(await f.text()); });
+  on(app(), '#restore', 'click', () => { const t = prompt('Paste a backup here:'); if (t) restoreBackup(t); });
   on(app(), '#forget', 'click', () => { if (confirm('Forget the handwriting the app has learned?')) { S.hand = {}; save(); viewSettings(); } });
-  on(app(), '#reset', 'click', () => { if (confirm('Reset all progress? This cannot be undone.')) { S = DEFAULT_STATE(); save(); go('#/'); } });
+  on(app(), '#reset', 'click', () => { if (confirm('Reset all progress? This cannot be undone.')) { S = DEFAULT_STATE(); save(); applyTheme(); go('#/'); } });
+}
+// ---------- Screens added later: mock test setup, my mistakes, grammar tables, search, backup, theme ----------
+'use strict';
+
+const backTo = (href, label) => `<a class="back" href="${href}">${icon('back', 18)}${label}</a>`;
+const segment = (name, opts, cur, label) => `<div class="seg" role="radiogroup" aria-label="${label}">${opts.map(([k, v]) => `<button role="radio" aria-checked="${cur === k}" data-${name}="${k}">${v}</button>`).join('')}</div>`;
+
+// ---------- Mock test ----------
+function viewMock() {
+  const o = S.mockOpt, started = startedChapters(), picked = S.sel;
+  if (o.scope === 'started' && !started.length) o.scope = 'all';
+  if (o.scope === 'picked' && !picked.length) o.scope = 'all';
+  const chs = o.scope === 'all' ? CHAPTERS.map((c) => c.n) : o.scope === 'picked' ? picked : started;
+  const last = S.mocks[S.mocks.length - 1];
+  page(`${backTo('#/progress', 'Progress')}<header><h1>Written mock test</h1><p class="muted">Like the exam: no hints and no marking until the end. Then you see your score by chapter and by question type.</p></header>
+    <section><h2>Chapters</h2>${segment('scope', [['all', 'All 22'], ...(started.length ? [['started', 'Started']] : []), ...(picked.length ? [['picked', 'Ticked']] : [])], o.scope, 'Chapters')}<p class="muted sm">Chapter${chs.length > 1 ? 's' : ''} ${chRange(chs)}</p></section>
+    <section><h2>How you answer</h2>${segment('mode', [['type', 'Type'], ['paper', 'Paper']], o.mode, 'Answer mode')}<p class="muted sm">${o.mode === 'type' ? 'Type or finger-write each answer.' : 'Write every answer on paper, then mark them all at the end.'}</p></section>
+    <section><h2>Length</h2>${segment('len', [[20, '20'], [30, '30'], [40, '40']], o.len, 'Number of questions')}</section>
+    <button class="btn" id="start">Start the test</button>
+    ${last ? `<section><h2>Past tests</h2>${S.mocks.slice().reverse().slice(0, 8).map((m) => `<div class="card row between"><span>${esc(m.date)} <span class="muted sm">· ${m.n} questions</span></span><b>${m.score}%</b></div>`).join('')}</section>${mockBreakdown(last.type, last.ch)}` : ''}`, 'progress');
+  ['scope', 'mode', 'len'].forEach((k) => on(app(), `[data-${k}]`, 'click', (el) => { o[k] = k === 'len' ? +el.dataset[k] : el.dataset[k]; save(); viewMock(); }));
+  $('#start').onclick = () => startSession(chs, MOCK_GAMES, o.mode, o.len, 'Written mock test', '#/mock', { mock: true, qs: buildMock(chs, o.len) });
+}
+
+// ---------- My mistakes ----------
+function viewMistakes() {
+  const list = missList().map((m) => ({ ...m, q: fromKey(m.key) })).filter((m) => m.q || (delete S.miss[m.key], false));
+  page(`${backTo('#/', 'Home')}<header><h1>My mistakes</h1><p class="muted">Every question you miss waits here until you get it right twice.</p></header>
+    ${list.length ? `<button class="btn" id="go">Practise ${list.length > 20 ? '20 of ' + list.length : list.length === 1 ? 'it' : 'all ' + list.length}</button>
+      <div class="list">${list.map((m) => { const word = m.key[0] === 'm' ? cardWord(m.key.slice(2)) : null, [p, e] = word ? [word.pa, word.en] : describeQ(m.q);
+        return `<div class="card row gap12"><span class="badge amber sm">${m.ch}</span><span class="grow"><span class="pa" lang="pa">${esc(p)}</span><br><span class="muted sm">${esc(e)}</span><br><span class="muted xs">${GAMES[m.q.type].name} · ${m.ok} of ${MISS_RIGHTS} right</span></span><button class="iconbtn" data-x="${esc(m.key)}" aria-label="Remove from my mistakes">${icon('x', 16)}</button></div>`; }).join('')}</div>`
+    : '<section class="card center"><h2>Nothing here</h2><p class="muted">When you miss a question in a game, a review or a mock test, it shows up here.</p></section>'}`, 'home');
+  on(app(), '#go', 'click', () => startSession([], [], S.setup.mode, 0, 'My mistakes', '#/mistakes', { qs: shuffle(list.slice(0, 20).map((m) => m.q)) }));
+  on(app(), '[data-x]', 'click', (el) => { delete S.miss[el.dataset.x]; save(); viewMistakes(); });
+}
+
+// ---------- Grammar tables ----------
+function viewTables(id) {
+  const t = id && tableOf(id);
+  if (!t) return page(`${backTo('#/', 'Home')}<header><h1>Grammar tables</h1><p class="muted">Open a table to read it, then fill in the blanks.</p></header>
+    <div class="list">${TABLES.map((x) => `<a class="card row gap12" href="#/tables/${x.id}"><span class="badge amber">${x.ch}</span><span class="grow"><b>${esc(x.name)}</b><br><span class="pa muted sm" lang="pa">${x.rows.slice(0, 4).map((r) => esc(r[r.length - 1][0])).join(' · ')}</span></span>${icon('next', 18)}</a>`).join('')}</div>`, 'home');
+  const paText = (s) => esc(s).replace(/([\u0A00-\u0A7F]+)/g, (x) => P(x));
+  page(`${backTo('#/tables', 'Grammar tables')}<header class="row gap14"><span class="badge teal lg">${t.ch}</span><div><h1 class="h2">${esc(t.name)}</h1><p class="muted sm">${paText(t.rule)}</p></div></header>
+    ${tableHtml(t)}${t.foot ? `<p class="sm muted">${paText(t.foot)}</p>` : ''}
+    <section><h2>How you answer</h2>${segment('m', Object.entries(MODES), S.setup.mode, 'Answer mode')}</section>
+    <button class="btn" id="quiz">Fill in the blanks</button>
+    <a class="link center" href="#/ch/${t.ch}">Open chapter ${t.ch}</a>`, 'home');
+  on(app(), '[data-m]', 'click', (el) => { S.setup.mode = el.dataset.m; save(); viewTables(id); });
+  $('#quiz').onclick = () => {
+    const cells = shuffle(tableCells(t)).slice(0, 12), ks = cells.map((c) => c.join(':'));
+    startSession([t.ch], ['cell'], S.setup.mode, 0, t.name, '#/tables/' + id, { qs: cells.map(([r, c], k) => cellQ(id, r, c, ks.slice(k + 1))) });
+  };
+}
+
+// ---------- Search and starred words ----------
+const starred = (id) => S.stars.includes(id);
+const starBtn = (id) => `<button class="star ${starred(id) ? 'on' : ''}" data-star="${id}" aria-pressed="${starred(id)}" aria-label="Star">${icon('star', 20)}</button>`;
+function wireStars(root, after) {
+  on(root, '[data-star]', 'click', (el) => {
+    const id = el.dataset.star, add = !starred(id);
+    S.stars = add ? [...S.stars, id] : S.stars.filter((x) => x !== id); save();
+    el.classList.toggle('on', add); el.setAttribute('aria-pressed', add); if (after) after();
+  });
+}
+const starItems = () => S.stars.map((id) => itemById(...id.split(':'))).filter(Boolean);
+function practiseStars(back) {
+  const items = shuffle(starItems()).slice(0, 20);
+  const qs = items.map((x, k) => !isSent(x) ? MAKE.writeWord(x, [x.ch]) : k % 2 ? MAKE.translate(x, [x.ch]) : MAKE.writeSent(x));
+  startSession(uniq(items.map((x) => x.ch)), ['write', 'translate'], S.setup.mode, 0, 'Starred', back, { qs });
+}
+let searchText = '';
+function findItems(text) {
+  const items = CHAPTERS.flatMap((c) => c.words).concat(CHAPTERS.flatMap((c) => c.sents));
+  if (/[\u0A00-\u0A7F]/.test(text)) {
+    const q = lenient(text), rank = (x) => { const p = lenient(x.pa); return p === q ? 0 : p.startsWith(q) ? 1 : (' ' + p).includes(' ' + q) ? 2 : 3; };
+    return items.filter((x) => lenient(x.pa).includes(q)).sort((a, b) => isSent(a) - isSent(b) || rank(a) - rank(b));
+  }
+  const q = enWords(text); if (!q) return [];
+  const rank = (x) => { const e = enWords(x.en); return e === q ? 0 : (' ' + e + ' ').includes(' ' + q + ' ') ? 1 : (' ' + e).includes(' ' + q) ? 2 : 3; };
+  return items.filter((x) => rank(x) < 3 || q.length > 2 && enWords(x.en).includes(q)).sort((a, b) => isSent(a) - isSent(b) || rank(a) - rank(b));
+}
+function viewSearch() {
+  page(`${backTo('#/', 'Home')}<header><h1>Search</h1></header>
+    <input id="find" type="search" ${TYPE_ATTRS} placeholder="English or ਗੁਰਮੁਖੀ" aria-label="Search words and sentences" value="${esc(searchText)}" enterkeyhint="search">
+    <div id="hits" class="list"></div>`, 'home');
+  const row = (x) => `<div class="card row gap12 word"><a class="badge amber sm" href="#/ch/${x.ch}" aria-label="Open chapter ${x.ch}">${x.ch}</a><span class="grow"><span class="pa ${isSent(x) ? '' : 'wpa'}" lang="pa">${esc(x.pa)}</span><br><span class="muted sm">${esc(isSent(x) ? x.en : enLabel(x))}</span></span>${starBtn(x.id)}</div>`;
+  const show = () => {
+    const box = $('#hits'), text = searchText.trim();
+    if (!text) {
+      const st = starItems().reverse();
+      box.innerHTML = st.length ? `<h2>Starred</h2><button class="btn" id="pst">Practise ${st.length > 20 ? '20 of ' + st.length : st.length}</button>${st.map(row).join('')}`
+        : '<p class="muted">Search every word and sentence in the booklet. Tap the star to save one to your own practice set.</p>';
+      const b = $('#pst'); if (b) b.onclick = () => practiseStars('#/search');
+    } else {
+      const hits = findItems(text), many = hits.length > 60;
+      box.innerHTML = hits.length ? `<p class="muted sm">${hits.length} found${many ? ', showing the first 60' : ''}</p>${hits.slice(0, 60).map(row).join('')}` : '<p class="muted">Nothing found. Try a shorter word, or the other language.</p>';
+    }
+    wireStars(box, text ? null : show);
+  };
+  $('#find').oninput = (e) => { searchText = e.target.value; show(); };
+  show(); if (!searchText && !S.stars.length) $('#find').focus({ preventScroll: true });
+}
+
+// ---------- Theme: light, dark or the same as the phone ----------
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const darkPhone = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const dark = S.theme === 'dark' || S.theme === 'auto' && darkPhone.matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = cssVar('--bg');
+}
+darkPhone.addEventListener('change', applyTheme);
+
+// ---------- Backup as a file ----------
+const answersSoFar = () => Object.values(S.stats.days).reduce((a, b) => a + b, 0);
+const BACKUP_DAYS = 14;
+// Remind when there is new work that no backup has, at most once every two weeks.
+const backupDue = () => Date.now() > S.backup.snooze && answersSoFar() - S.backup.n >= 30 && Date.now() - S.backup.at > BACKUP_DAYS * DAY;
+async function saveBackup(after) {
+  const name = `akhar-backup-${today()}.json`, n = answersSoFar();
+  const text = JSON.stringify({ ...S, backup: { at: Date.now(), n, snooze: 0 } });
+  const done = () => { S.backup = { at: Date.now(), n, snooze: 0 }; save(); toast('Backup saved'); if (after) after(); };
+  // On a phone the share sheet offers "Save to Files" (iCloud Drive). Elsewhere it downloads.
+  const touch = navigator.maxTouchPoints > 0;
+  for (const type of touch ? ['application/json', 'text/plain'] : []) {
+    const file = new File([text], type === 'text/plain' ? name.replace('.json', '.txt') : name, { type });
+    if (!navigator.canShare || !navigator.canShare({ files: [file] })) continue;
+    try { await navigator.share({ files: [file] }); return done(); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); done();
+}
+const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+function restoreBackup(text) {
+  let s; try { s = JSON.parse(text); } catch (e) { return toast('That is not a valid backup'); }
+  if (!isObj(s) || s.v !== 1 || !isObj(s.cards) || !isObj(s.stats) || !isObj(s.stats.days) || !isObj(s.stats.ch) || !isObj(s.stats.written) || !Array.isArray(s.sets)) return toast('That is not a valid backup');
+  const n = Object.values(s.stats.days).reduce((a, b) => a + b, 0);
+  if (!confirm(`Restore this backup with ${n} answers? It replaces the ${answersSoFar()} answers on this phone.`)) return;
+  S = Object.assign(DEFAULT_STATE(), s); save(); applyTheme(); toast('Backup restored'); go('#/');
+}
+
+// ---------- Offline ----------
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
 }
 // ---------- Finger writing: draw one letter, pick from the closest matches ----------
 // Recognition runs on the phone. Each letter is compared with the font's shape and with
@@ -1756,9 +2212,9 @@ function openPad(inp) {
   };
   const draw = () => {
     const w = cv.width / (window.devicePixelRatio || 1), h = size;
-    ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#E3D6C3'; ctx.lineWidth = 1; ctx.setLineDash([5, 5]);
+    ctx.clearRect(0, 0, w, h); ctx.strokeStyle = cssVar('--guide'); ctx.lineWidth = 1; ctx.setLineDash([5, 5]);
     for (const f of [0.26, 0.8]) { ctx.beginPath(); ctx.moveTo(10, h * f); ctx.lineTo(w - 10, h * f); ctx.stroke(); }
-    ctx.setLineDash([]); ctx.strokeStyle = '#221B16'; ctx.lineWidth = 7; ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.setLineDash([]); ctx.strokeStyle = cssVar('--ink'); ctx.lineWidth = 7; ctx.lineCap = ctx.lineJoin = 'round';
     for (const st of strokes) { ctx.beginPath(); ctx.moveTo(...st[0]); if (st.length === 1) ctx.lineTo(st[0][0] + 0.1, st[0][1]); for (const p of st) ctx.lineTo(...p); ctx.stroke(); }
   };
   const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -1810,12 +2266,14 @@ const TYPE_ATTRS = 'autocomplete="off" autocorrect="off" autocapitalize="off" sp
 function startSession(chs, games, mode, len, title, back, opts = {}) {
   const qs = opts.qs || buildSession(chs, games, len);
   if (!qs.length) { toast('Nothing to practise in these chapters yet'); return; }
-  SES = { qs, i: 0, right: 0, total: 0, misses: [], mode, title, back, chs, games, mock: !!opts.mock };
+  SES = { qs, i: 0, right: 0, total: 0, misses: [], mode, title, back, chs, games, mock: !!opts.mock, res: [], t0: Date.now() };
   location.hash = '#/play';
 }
-function viewReview(n) {
-  const ids = dueCards(n ? [n] : null).slice(0, 100);
-  if (n) { const fresh = newCards([n], 10); ids.push(...fresh); }
+function viewReview(n, sents) {
+  let ids = dueCards(n ? [n] : null);
+  if (sents) ids = ids.filter((id) => isSent(cardWord(id)));
+  ids = ids.slice(0, 100);
+  if (n) ids.push(...(sents ? newSentCards([n], 6) : newCards([n], 10)));
   if (!ids.length) {
     page(`<a class="back" href="${n ? '#/ch/' + n : '#/'}">${icon('back', 18)}Back</a>
       <section class="card center"><h1 class="h2">All caught up</h1><p class="muted">No cards are due. Cards come back on the day you are likely to start forgetting them.</p>
@@ -1823,7 +2281,7 @@ function viewReview(n) {
     return;
   }
   const qs = ids.map((id) => ({ type: 'flash', id, ch: +id.split(':')[0] }));
-  SES = { qs, i: 0, right: 0, total: 0, misses: [], mode: S.setup.mode, title: n ? 'Chapter ' + n + ' flashcards' : 'Review', back: n ? '#/ch/' + n : '#/', chs: [], games: ['flash'] };
+  SES = { qs, i: 0, right: 0, total: 0, misses: [], mode: S.setup.mode, title: n ? 'Chapter ' + n + (sents ? ' sentence reviews' : ' flashcards') : 'Review', back: n ? '#/ch/' + n : '#/', chs: [], games: ['flash'] };
   location.replace('#/play');
 }
 
@@ -1837,46 +2295,66 @@ function viewPlay() {
   app().innerHTML = `<main class="play">
     <div class="playtop"><button class="iconbtn" id="quit" aria-label="End session">${icon('x', 20)}</button>
       <div class="bar" role="progressbar" aria-valuenow="${SES.i}" aria-valuemax="${SES.qs.length}"><i style="width:${pct}%"></i></div><span class="muted sm">${SES.i + 1}/${SES.qs.length}</span></div>
-    <div class="row gap8 sm muted qmeta"><span class="badge amber sm">${q.ch}</span>${g.name}${SES.mode !== 'tap' && !['match', 'gender', 'unscramble'].includes(q.type) && !(q.type === 'write' && SES.mode === 'tap') ? ` · ${MODES[SES.mode]}` : ''}</div>
+    <div class="row gap8 sm muted qmeta"><span class="badge amber sm">${q.ch}</span>${g.name}${SES.mode !== 'tap' && !['match', 'gender', 'unscramble'].includes(q.type) ? ` · ${MODES[SES.mode]}` : ''}</div>
     <div id="q" class="q"></div><div id="fb"></div></main>`;
-  $('#quit').onclick = () => { if (SES.i === 0 || confirm('End this session? Answers so far are saved.')) { const b = SES.back; SES.i < SES.qs.length && SES.total ? viewDone() : go(b); } };
+  $('#quit').onclick = () => {
+    if (SES.mock) { if (SES.i === 0 || confirm('End the test? It will not be scored.')) { const b = SES.back; SES = null; go(b); } return; }
+    if (SES.i === 0 || confirm('End this session? Answers so far are saved.')) { const b = SES.back; SES.i < SES.qs.length && SES.total ? viewDone() : go(b); }
+  };
   RENDER[q.type](q, $('#q'));
 }
 function next() { SES.i++; viewPlay(); }
 
-// Mark an answer and show feedback. ok: true/false. extra: html shown under the verdict.
-function answered(q, ok, { written = false, close = false, alt = false, extra = '', correct = '', overrule = false } = {}) {
+// Count one answer: score, chapter stats and My mistakes. Returns a function that turns a "wrong" into a "right".
+function tally(q, ok, written) {
+  const key = missKey(q), before = key && S.miss[key] ? { ...S.miss[key] } : null;
   SES.total++; if (ok) SES.right++; else SES.misses.push(q);
-  record(q.ch, ok, written); save();
+  record(q.ch, ok, written);
+  if (key) { if (ok) { if (!q.again) missHit(key); } else if (!q.isNew) missAdd(key, q.ch); }
+  save();
+  return () => {
+    SES.right++; SES.misses = SES.misses.filter((x) => x !== q);
+    const a = S.stats.ch[q.ch].a, k = a.lastIndexOf(0); if (k >= 0) a[k] = 1; if (written) S.stats.written.right++;
+    if (key) { if (before) { S.miss[key] = before; missHit(key); } else delete S.miss[key]; }
+    save();
+  };
+}
+
+// Mark an answer and show feedback. ok: true/false. extra: html shown under the verdict. reason: why it was wrong.
+// In a mock test nothing is shown: the answer is kept for the end.
+function answered(q, ok, { written = false, close = false, alt = false, extra = '', correct = '', overrule = false, given = '', reason = '' } = {}) {
+  if (SES.mock) { SES.res.push({ q, ok, given, written, reason, correct: correct || rightHtml(q) }); return next(); }
+  const undo = tally(q, ok, written);
   $('#q').classList.add('locked');
   const fb = $('#fb');
   fb.innerHTML = `<div class="fb ${ok ? (close ? 'close' : 'ok') : 'bad'}" role="status">
     <b>${ok ? (alt ? 'Also right ✓' : close ? 'Almost perfect: counted right' : pick(['Correct!', 'ਸ਼ਾਬਾਸ਼! Well done', 'Right!', 'ਬਹੁਤ ਵਧੀਆ! Great'])) : 'Not quite'}</b>
-    ${correct ? `<div class="ans">${correct}</div>` : ''}${extra}
+    ${correct ? `<div class="ans">${correct}</div>` : ''}${extra}${ok ? '' : whyBox(q, reason)}
     ${!ok && overrule ? '<button class="btn ghost" id="mine">Mine is also right</button>' : ''}
     <button class="btn" id="cont">Continue</button></div>`;
   const c = $('#cont'); c.focus({ preventScroll: true }); c.onclick = next;
   // Punjabi often allows another word order or wording than the booklet's. She can overrule the marking.
-  const m = $('#mine'); if (m) m.onclick = () => {
-    SES.right++; SES.misses = SES.misses.filter((x) => x !== q);
-    const a = S.stats.ch[q.ch].a; a[a.length - 1] = 1; if (written) S.stats.written.right++; save(); next();
-  };
+  const m = $('#mine'); if (m) m.onclick = () => { undo(); next(); };
 }
+// The right answer, for the end of a mock test
+const rightHtml = (q) => q.type === 'translate' ? esc(q.answer) : pa(q.type === 'blank' ? q.s.pa : q.answer);
 // Paper mode and free English answers: show the answer, she marks herself.
-function selfMark(q, answerHtml, { written = false, intro = '' } = {}) {
+function selfMark(q, answerHtml, { written = false, intro = '', given = '' } = {}) {
+  if (SES.mock) { SES.res.push({ q, ok: null, given, written, correct: answerHtml }); return next(); }
   $('#q').classList.add('locked');
   $('#fb').innerHTML = `<div class="fb plain">${intro}<div class="eyebrow">Answer</div><div class="ans">${answerHtml}</div>
     <div class="row gap10"><button class="btn ghost grow" id="miss">I missed it</button><button class="btn grow" id="got">I got it</button></div></div>`;
-  const done = (ok) => { SES.total++; if (ok) SES.right++; else SES.misses.push(q); record(q.ch, ok, written); save(); next(); };
+  const done = (ok) => { tally(q, ok, written); next(); };
   $('#got').onclick = () => done(true); $('#miss').onclick = () => done(false);
 }
-function revealBtn(label, fn) { return `<button class="btn" id="reveal">${label}</button>`; }
+const revealBtn = (label = 'Show answer') => `<button class="btn" id="reveal">${SES.mock ? 'Written it · Next' : label}</button>`;
+const giveUpLabel = () => SES.mock ? 'Skip' : 'Show answer';
 
 // A Gurmukhi text box with Check and "Show answer".
 function typeBox(placeholder = 'Type in Gurmukhi') {
   return `<form class="typeform" id="tf"><div class="inrow"><input id="ans" class="answer pa" lang="pa" ${TYPE_ATTRS} placeholder="${placeholder}" enterkeyhint="done">
     <button type="button" class="penbtn" id="pen" aria-label="Write with your finger">✍️</button></div>
-    <div class="row gap10 tfbtns"><button type="button" class="btn ghost" id="giveup">Show answer</button><button class="btn grow">Check</button></div>
+    <div class="row gap10 tfbtns"><button type="button" class="btn ghost" id="giveup">${giveUpLabel()}</button><button class="btn grow">Check</button></div>
     <p class="xs muted kbhint">Use the Punjabi keyboard (globe key), or tap ✍️ to write with your finger.</p></form>`;
 }
 function wireType(onCheck, onGiveUp) {
@@ -1887,11 +2365,17 @@ function wireType(onCheck, onGiveUp) {
   f.onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v) return PAD ? null : inp.focus(); closePad(); inp.blur(); onCheck(v); };
   $('#giveup').onclick = () => { closePad(); inp.blur(); onGiveUp(); };
 }
+// A table cell or a blank takes only the forms listed for it: a man's form is wrong in the woman's column.
+function checkList(typed, answers, where) {
+  const k = answers.findIndex((a) => checkPa(typed, a).ok), r = checkPa(typed, answers[Math.max(0, k)]);
+  return k > 0 ? { ...r, alt: true, close: true, notes: [`The ${where} has: ${P(answers[0])}`] } : r;
+}
 // Feedback for a typed Punjabi answer
 function checkTyped(q, typed, answer, context = '', answers = q.answers || [answer], en = q.en || '') {
-  const r = checkPaAny(typed, answers, en);
+  const r = q.type === 'cell' || q.type === 'blank' ? checkList(typed, answers, q.type === 'cell' ? 'table' : 'booklet') : checkPaAny(typed, answers, en);
   const mine = r.words ? `<div class="mine pa" lang="pa">${r.words.map((w) => `<span class="${w.cls}">${esc(w.t)}</span>`).join(' ')}</div>` : '';
-  answered(q, r.ok, { written: true, close: r.close, alt: r.alt, overrule: true, correct: r.alt ? '' : r.ok && !r.close ? '' : pa(answer) + context, extra: (r.alt ? `<div class="sm">${r.notes[0]}</div>` + context : '') + (r.ok ? '' : `<div class="eyebrow">You wrote</div>${mine}`) + (r.notes.length && !r.alt ? `<ul class="notes sm">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : '') });
+  const reason = r.ok ? '' : q.type === 'neg' ? negWhy(q, typed) : q.type === 'cell' ? cellWhy(q) : q.toks && q.type === 'blank' ? why(q.toks, q.i, typed, q.s.en) : whySent(typed, answer, en);
+  answered(q, r.ok, { given: typed, reason, written: true, close: r.close, alt: r.alt, overrule: true, correct: r.alt ? '' : r.ok && !r.close ? '' : pa(answer) + context, extra: (r.alt ? `<div class="sm">${r.notes[0]}</div>` + context : '') + (r.ok ? '' : `<div class="eyebrow">You wrote</div>${mine}`) + (r.notes.length && !r.alt ? `<ul class="notes sm">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : '') });
 }
 // Multiple choice buttons
 function choices(opts, isPa) {
@@ -1904,7 +2388,8 @@ function wireChoices(q, opts, answer, written = false, correctHtml) {
     $('#q').querySelectorAll('.choice').forEach((b) => { b.disabled = true; if (right.includes(opts[+b.dataset.k])) b.classList.add('right'); });
     if (!ok) el.classList.add('wrong');
     const extra = right.length > 1 ? `<div class="sm">${right.map((x) => `<span class="pa" lang="pa">${esc(x)}</span>`).join(' and ')} are both right here. The booklet has <span class="pa" lang="pa">${esc(answer)}</span>.</div>` : '';
-    answered(q, ok, { written, correct: ok ? '' : correctHtml, extra });
+    const reason = ok ? '' : q.type === 'blank' ? why(q.toks, q.i, got, q.s.en) : q.type === 'cell' ? cellWhy(q) : '';
+    answered(q, ok, { written, correct: ok ? '' : correctHtml, extra, reason, given: got });
   });
 }
 // Tap tiles into order (unscramble, and sentence "write it" in tap mode)
@@ -1913,8 +2398,12 @@ function tiles(q, tilesArr, toks, joiner, onDone) {
   const draw = () => {
     $('#built', area).innerHTML = placed.length ? placed.map((t, k) => `<button class="tile pa" lang="pa" data-p="${k}">${esc(t.t)}</button>`).join(joiner ? '' : '') : '<span class="muted sm">Tap the pieces in order</span>';
     $('#pool', area).innerHTML = tilesArr.map((t, k) => `<button class="tile pa" lang="pa" data-t="${k}" ${placed.includes(t) ? 'disabled' : ''}>${esc(t.t)}</button>`).join('');
-    on(area, '[data-t]', 'click', (el) => { placed.push(tilesArr[+el.dataset.t]); draw(); if (placed.length === tilesArr.length) onDone(placed.map((t) => t.t)); });
+    on(area, '[data-t]', 'click', (el) => { placed.push(tilesArr[+el.dataset.t]); draw(); if (placed.length === tilesArr.length && !SES.mock) onDone(placed.map((t) => t.t)); });
     on(area, '[data-p]', 'click', (el) => { placed.splice(+el.dataset.p, 1); draw(); });
+    if (SES.mock) {
+      $('#fb').innerHTML = `<div class="row gap10"><button class="btn ghost" id="tskip">Skip</button><button class="btn grow" id="tnext" ${placed.length === tilesArr.length ? '' : 'disabled'}>Next</button></div>`;
+      $('#tskip').onclick = () => answered(q, false); $('#tnext').onclick = () => onDone(placed.map((t) => t.t));
+    }
   };
   draw();
 }
@@ -1923,10 +2412,11 @@ const tilesHtml = (letters) => `<div id="built" class="built ${letters ? 'letter
 const RENDER = {
   flash(q, el) {
     const w = cardWord(q.id), dir = q.id.split(':')[2], card = S.cards[q.id];
-    const ep = dir === 'ep', mode = SES.mode;
-    const front = ep ? `<div class="prompt">${esc(enLabel(w))}</div>` : `<div class="prompt pa xl" lang="pa">${esc(w.pa)}</div>`;
-    const back = ep ? `<div class="pa xl" lang="pa">${esc(w.pa)}</div>` : `<div class="prompt">${esc(enLabel(w))}</div>`;
-    el.innerHTML = `<div class="flash">${!card ? '<span class="pill new">New word</span>' : ''}<div class="eyebrow">${ep ? 'Write in Punjabi' : 'What does it mean?'}</div>${front}<div id="back"></div></div>
+    const ep = dir === 'ep', mode = SES.mode, sent = isSent(w), big = sent ? 'sentence' : 'xl';
+    q.isNew = !card;   // a brand-new card is not a mistake
+    const front = ep ? `<div class="prompt">${esc(sent ? youHint(w.pa, w.en) : enLabel(w))}</div>` : `<div class="prompt pa ${big}" lang="pa">${esc(w.pa)}</div>`;
+    const back = ep ? `<div class="pa ${big}" lang="pa">${esc(w.pa)}</div>` : `<div class="prompt">${esc(enLabel(w))}</div>`;
+    el.innerHTML = `<div class="flash">${!card ? `<span class="pill new">New ${sent ? 'sentence' : 'word'}</span>` : ''}<div class="eyebrow">${ep ? 'Write in Punjabi' : 'What does it mean?'}</div>${front}<div id="back"></div></div>
       ${ep && mode === 'type' ? typeBox() : `<button class="btn" id="reveal">${ep && mode === 'paper' ? 'Written it? Show answer' : 'Show answer'}</button>`}`;
     const showRate = (suggest, extra = '') => {
       $('#back').innerHTML = `<hr>${back}${w.g === 'm' || w.g === 'f' ? `<div class="muted sm">${w.g === 'm' ? 'masculine' : 'feminine'}</div>` : ''}${extra}`;
@@ -1934,17 +2424,16 @@ const RENDER = {
       $('#fb').innerHTML = `<div class="fb plain"><div class="eyebrow center">How well did you know it?</div><div class="rate">${lab.map((l, k) => `<button class="r${k + 1} ${suggest === k + 1 ? 'sug' : ''}" data-g="${k + 1}"><b>${l}</b><span>${ivlLabel(card, k + 1)}</span></button>`).join('')}</div></div>`;
       on($('#fb'), '[data-g]', 'click', (b) => {
         const g = +b.dataset.g; rate(q.id, g);
-        SES.total++; if (g >= 3) SES.right++; else if (!q.again) SES.misses.push(q);
-        record(q.ch, g >= 3, ep && mode !== 'tap'); save();
+        tally(q, g >= 3, ep && mode !== 'tap');
         if (g === 1 && !q.again) SES.qs.splice(Math.min(SES.qs.length, SES.i + 4), 0, { ...q, again: true });
         next();
       });
       el.querySelectorAll('#tf, #reveal').forEach((x) => x.remove());
     };
     if (ep && mode === 'type') wireType((v) => {
-      const r = checkPaAny(v, wordAnswers(w));
+      const r = sent ? checkPaAny(v, sentAnswers(w), w.en) : checkPaAny(v, wordAnswers(w));
       const extra = r.ok ? `<div class="okline sm">${r.alt ? "Also right. " + r.notes[0] : r.close ? 'Almost perfect: ' + r.notes[0] : 'You wrote it correctly.'}</div>` :
-        `<div class="mine pa" lang="pa">${r.words.map((x) => `<span class="${x.cls}">${esc(x.t)}</span>`).join(' ')}</div><ul class="notes sm">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>`;
+        `<div class="mine pa" lang="pa">${r.words.map((x) => `<span class="${x.cls}">${esc(x.t)}</span>`).join(' ')}</div><ul class="notes sm">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>${sent ? whyBox(q, whySent(v, w.pa, w.en)) : ''}`;
       showRate(r.ok ? 3 : 1, extra);
     }, () => showRate(1));
     else $('#reveal').onclick = () => showRate(0);
@@ -1954,7 +2443,7 @@ const RENDER = {
     const sent = q.toks.map((t, k) => k === q.i ? '<span class="gap">＿＿＿</span>' : esc(t)).join(' ');
     el.innerHTML = `<div class="eyebrow">Fill the blank</div><div class="pa sentence" lang="pa">${sent}</div><div class="muted">${esc(q.s.en)}</div>
       ${SES.mode === 'tap' && q.right.length > 1 ? '<p class="sm">More than one answer is right. Pick any right one.</p>' : ''}
-      ${SES.mode === 'tap' ? choices(q.opts, true) : SES.mode === 'type' ? typeBox('Missing word') : '<p class="muted sm">Write the missing word on paper.</p><button class="btn" id="reveal">Show answer</button>'}`;
+      ${SES.mode === 'tap' ? choices(q.opts, true) : SES.mode === 'type' ? typeBox('Missing word') : `<p class="muted sm">Write the missing word on paper.</p>${revealBtn()}`}`;
     const full = pa(q.s.pa);
     if (SES.mode === 'tap') wireChoices(q, q.opts, q.answer, false, full);
     else if (SES.mode === 'type') wireType((v) => checkTyped(q, v, q.answer, `<div class="sm mt4">${full}</div>`, q.answers, ''), () => answered(q, false, { written: true, correct: full }));
@@ -1964,9 +2453,9 @@ const RENDER = {
   write(q, el) {
     const mode = SES.mode;
     el.innerHTML = `<div class="eyebrow">${q.word ? 'Write this word in Punjabi' : 'Write in Punjabi'}</div><div class="prompt">${esc(q.prompt)}</div>
-      ${mode === 'tap' ? (q.word ? choices(q.opts, true) : tilesHtml(false)) : mode === 'type' ? typeBox() : '<p class="muted sm">Write it on paper, then check every letter and vowel sign.</p><button class="btn" id="reveal">Show answer</button>'}`;
+      ${mode === 'tap' ? (q.word ? choices(q.opts, true) : tilesHtml(false)) : mode === 'type' ? typeBox() : `<p class="muted sm">Write it on paper, then check every letter and vowel sign.</p>${revealBtn()}`}`;
     if (mode === 'tap' && q.word) wireChoices(q, q.opts, q.answer, false, pa(q.answer));
-    else if (mode === 'tap') tiles(q, q.tiles, q.toks, ' ', (got) => { const ok = (q.answers || [q.answer]).some((a) => tokens(a).join(' ') === got.join(' ')); answered(q, ok, { correct: ok ? '' : pa(q.answer), overrule: true }); });
+    else if (mode === 'tap') tiles(q, q.tiles, q.toks, ' ', (got) => { const ok = (q.answers || [q.answer]).some((a) => tokens(a).join(' ') === got.join(' ')); answered(q, ok, { correct: ok ? '' : pa(q.answer), overrule: true, given: got.join(' '), reason: ok ? '' : whySent(got.join(' '), q.answer, q.en) }); });
     else if (mode === 'type') wireType((v) => checkTyped(q, v, q.answer), () => answered(q, false, { written: true, correct: pa(q.answer) }));
     else $('#reveal').onclick = () => selfMark(q, pa(q.answer), { written: true });
   },
@@ -1974,13 +2463,13 @@ const RENDER = {
   translate(q, el) {
     const mode = SES.mode;
     el.innerHTML = `<div class="eyebrow">Translate into English</div><div class="pa sentence" lang="pa">${esc(q.s.pa)}</div>
-      ${mode === 'tap' ? choices(q.opts, false) : mode === 'type' ? `<form class="typeform" id="tf"><textarea id="ans" class="answer" rows="2" ${TYPE_ATTRS} placeholder="Type in English"></textarea><div class="row gap10"><button type="button" class="btn ghost" id="giveup">Show answer</button><button class="btn grow">Check</button></div></form>`
-      : '<p class="muted sm">Translate it on paper.</p><button class="btn" id="reveal">Show answer</button>'}`;
+      ${mode === 'tap' ? choices(q.opts, false) : mode === 'type' ? `<form class="typeform" id="tf"><textarea id="ans" class="answer" rows="2" ${TYPE_ATTRS} placeholder="Type in English"></textarea><div class="row gap10"><button type="button" class="btn ghost" id="giveup">${giveUpLabel()}</button><button class="btn grow">Check</button></div></form>`
+      : `<p class="muted sm">Translate it on paper.</p>${revealBtn()}`}`;
     const ans = esc(q.answer);
     if (mode === 'tap') wireChoices(q, q.opts, q.answer, false, ans);
     else if (mode === 'type') wireType((v) => {
-      if (enMatchPa(v, q.answer, q.s.pa)) answered(q, true);
-      else selfMark(q, ans, { intro: `<div class="eyebrow">You wrote</div><div class="mine">${esc(v)}</div><p class="xs muted">Different words can still be right. Does yours mean the same?</p>` });
+      if (enMatchPa(v, q.answer, q.s.pa)) answered(q, true, { given: v });
+      else selfMark(q, ans, { given: v, intro: `<div class="eyebrow">You wrote</div><div class="mine">${esc(v)}</div><p class="xs muted">Different words can still be right. Does yours mean the same?</p>` });
     }, () => answered(q, false, { correct: ans }));
     else $('#reveal').onclick = () => selfMark(q, ans);
   },
@@ -1988,13 +2477,13 @@ const RENDER = {
   unscramble(q, el) {
     el.innerHTML = `<div class="eyebrow">${q.letters ? 'Put the letters in order' : 'Put the words in order'}</div><div class="prompt sm2">${esc(q.en)}</div>${tilesHtml(q.letters)}`;
     const j = q.letters ? '' : ' ';
-    tiles(q, q.tiles, q.toks, j, (got) => { const ok = got.join(j) === q.toks.join(j) || (q.orders || []).includes(got.join(j)); answered(q, ok, { correct: ok ? '' : pa(q.answer), overrule: !q.letters }); });
+    tiles(q, q.tiles, q.toks, j, (got) => { const ok = got.join(j) === q.toks.join(j) || (q.orders || []).includes(got.join(j)); answered(q, ok, { correct: ok ? '' : pa(q.answer), overrule: !q.letters, given: got.join(j) }); });
   },
 
   match(q, el) {
     el.innerHTML = `<div class="eyebrow">Match the pairs</div><div class="match"><div>${q.left.map((w) => `<button class="mp pa" lang="pa" data-side="l" data-id="${w.id}">${esc(w.pa)}</button>`).join('')}</div>
       <div>${q.right.map((w) => `<button class="mp" data-side="r" data-id="${w.id}">${esc(w.en)}</button>`).join('')}</div></div>`;
-    let selL = null, selR = null, mistakes = 0, done = 0;
+    let selL = null, selR = null, mistakes = 0, done = 0; const mixed = new Set();
     on(el, '.mp', 'click', (b) => {
       if (b.classList.contains('done')) return;
       const side = b.dataset.side;
@@ -2003,7 +2492,8 @@ const RENDER = {
       if (selL && selR) {
         const a = selL, c = selR; selL = selR = null;
         if (a.dataset.id === c.dataset.id) { [a, c].forEach((x) => { x.classList.remove('sel'); x.classList.add('done'); x.disabled = true; }); done++; }
-        else { mistakes++; [a, c].forEach((x) => { x.classList.remove('sel'); x.classList.add('wrong'); setTimeout(() => x.classList.remove('wrong'), 500); }); }
+        else { mistakes++; mixed.add(a.dataset.id); [a, c].forEach((x) => { x.classList.remove('sel'); x.classList.add('wrong'); setTimeout(() => x.classList.remove('wrong'), 500); }); }
+        if (done === q.ws.length) q.ws.forEach((w) => mixed.has(w.id) ? missAdd('m|' + w.id, w.ch) : missHit('m|' + w.id));
         if (done === q.ws.length) answered(q, mistakes === 0, { extra: mistakes ? `<p class="sm">${mistakes} wrong match${mistakes > 1 ? 'es' : ''}</p>` : '' });
       }
     });
@@ -2018,8 +2508,60 @@ const RENDER = {
       if (!ok) b.classList.add('wrong');
       answered(q, ok, { correct: ok ? '' : `${pa(q.w.pa)} is ${q.answer === 'm' ? 'masculine' : 'feminine'}` });
     });
+  },
+
+  // Tap: tap the place where ਨਹੀਂ goes. Type / paper: write the whole sentence.
+  neg(q, el) {
+    const mode = SES.mode, right = pa(q.answer) + (q.drop ? `<div class="sm mt4">After ਨਹੀਂ and a verb, ${P(tokens(q.s.pa).pop())} is usually dropped. Keeping it is right too.</div>` : '');
+    el.innerHTML = `<div class="eyebrow">Make it negative</div>${mode === 'tap' ? `<div class="pa sentence slots" lang="pa">${q.toks.map((t, k) => `<button class="slot" data-k="${k}" aria-label="Put ਨਹੀਂ here">＋</button><span>${esc(t)}</span>`).join(' ')}</div>` : `<div class="pa sentence" lang="pa">${esc(q.s.pa)}</div>`}
+      <div class="muted">${esc(q.s.en)}</div>
+      ${mode === 'tap' ? `<p class="sm">Tap the place where ${P('ਨਹੀਂ')} goes.</p>` : mode === 'type' ? typeBox('Write the "not" sentence') : `<p class="muted sm">Write the "not" sentence on paper.</p>${revealBtn()}`}`;
+    if (mode === 'tap') on(el, '.slot', 'click', (b) => {
+      const k = +b.dataset.k, ok = q.spots.includes(k);
+      el.querySelectorAll('.slot').forEach((x) => { x.disabled = true; }); b.textContent = 'ਨਹੀਂ'; b.classList.add(ok ? 'right' : 'wrong');
+      answered(q, ok, { correct: right, reason: ok ? '' : NEG_RULE });
+    });
+    else if (mode === 'type') wireType((v) => checkTyped(q, v, q.answer, '', q.answers, q.s.en), () => answered(q, false, { written: true, correct: right, reason: NEG_RULE }));
+    else $('#reveal').onclick = () => selfMark(q, right, { written: true });
+  },
+
+  ask(q, el) {
+    const mode = SES.mode, after = `<div class="sm muted mt4">${esc(q.s.en)}</div>`;
+    el.innerHTML = `<div class="eyebrow">Answer in Punjabi</div><div class="pa sentence" lang="pa">${esc(q.s.pa)}</div>
+      <div class="card note"><span class="muted sm">Say:</span> <b>${esc(q.en)}</b></div>
+      ${mode === 'tap' ? choices(q.opts, true) : mode === 'type' ? typeBox('Your answer') : `<p class="muted sm">Write your answer on paper.</p>${revealBtn()}`}`;
+    if (mode === 'tap') wireChoices(q, q.opts, q.answer, false, pa(q.answer) + after);
+    else if (mode === 'type') wireType((v) => checkTyped(q, v, q.answer, after), () => answered(q, false, { written: true, correct: pa(q.answer) + after }));
+    else $('#reveal').onclick = () => selfMark(q, pa(q.answer) + after, { written: true });
+  },
+
+  cell(q, el) {
+    const mode = SES.mode, t = tableOf(q.tid);
+    const also = q.answers.length > 1 ? `<div class="sm mt4">Also right: ${q.answers.slice(1).map(P).join(', ')}</div>` : '';
+    el.innerHTML = `<div class="eyebrow">${esc(t.name)}</div>${tableHtml(t, q)}
+      ${mode === 'tap' ? choices(q.opts, true) : mode === 'type' ? typeBox('The missing form') : `<p class="muted sm">Write the missing form on paper.</p>${revealBtn()}`}`;
+    const hit = $('.ask', el); if (hit) hit.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (mode === 'tap') wireChoices(q, q.opts, q.answer, false, pa(q.answer) + also);
+    else if (mode === 'type') wireType((v) => checkTyped(q, v, q.answer), () => answered(q, false, { written: true, correct: pa(q.answer) + also, reason: cellWhy(q) }));
+    else $('#reveal').onclick = () => selfMark(q, pa(q.answer) + also, { written: true });
   }
 };
+const NEG_RULE = `${P('ਨਹੀਂ')} goes just before the verb.`;
+const cellWhy = (q) => tableOf(q.tid).rule.replace(/([\u0A00-\u0A7F]+)/g, (x) => P(x));
+function negWhy(q, typed) {
+  const a = tokens(typed), nah = a.filter((x) => lenient(x) === lenient(NAHI)).length;
+  if (nah !== 1) return nah ? `Use ${P('ਨਹੀਂ')} only once.` : `A "not" sentence needs ${P('ਨਹੀਂ')}, just before the verb.`;
+  const bare = (t) => t.filter((x) => lenient(x) !== lenient(NAHI)).map(lenient).join(' ');
+  if (bare(a) === bare(tokens(q.s.pa)) || q.drop && bare(a) === bare(tokens(q.s.pa).slice(0, -1))) return NEG_RULE;
+  if (!q.drop && bare(a) === bare(tokens(q.s.pa).slice(0, -1))) return HELPERS.slice(5).includes(tokens(q.s.pa).pop()) ? `Keep ${P(tokens(q.s.pa).pop())}: the past word is never dropped.` : `Keep ${P(tokens(q.s.pa).pop())} here. It is only dropped after a verb like ${P('ਜਾਂਦਾ')}.`;
+  return whySent(typed, q.answer, q.s.en);
+}
+// A grammar table. With a question: that cell is blank, and so are the ones still to come.
+function tableHtml(t, q) {
+  const hide = (r, c) => q && q.hidden.includes(r + ':' + c);
+  return `<div class="tblwrap"><table class="tbl"><thead><tr><th></th>${t.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r, i) => `<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map((c, j) =>
+    q && q.r === i && q.c === j ? '<td class="ask" aria-label="Fill this in">?</td>' : hide(i, j) ? '<td class="muted">·</td>' : `<td class="pa" lang="pa">${esc(c[0])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
 
 function describeQ(q) {
   if (q.type === 'flash') { const w = cardWord(q.id); return [w.pa, w.en]; }
@@ -2027,20 +2569,74 @@ function describeQ(q) {
   if (q.type === 'write') return [q.answer, q.prompt];
   if (q.type === 'unscramble') return [q.answer, q.en];
   if (q.type === 'gender') return [q.w.pa, q.w.en + ' (' + q.w.g + ')'];
+  if (q.type === 'neg') return [q.answer, 'Not: ' + q.s.en];
+  if (q.type === 'ask') return [q.s.pa + ' ' + q.answer, q.en];
+  if (q.type === 'cell') { const t = tableOf(q.tid); return [q.answer, t.name + ': ' + t.rows[q.r][0] + ', ' + t.cols[q.c]]; }
   if (q.type === 'match') return [q.ws.map((w) => w.pa).join(', '), 'match pairs'];
   return ['', ''];
 }
 function viewDone() {
-  const s = SES, pct = s.total ? Math.round(100 * s.right / s.total) : 0;
-  if (s.mock) { S.lastMock = { score: pct, date: today() }; save(); }
-  const misses = s.misses.filter((q, k, a) => a.findIndex((x) => describeQ(x)[0] === describeQ(q)[0]) === k);
+  const s = SES;
+  if (s.mock) return viewMockDone();
+  const pct = s.total ? Math.round(100 * s.right / s.total) : 0;
+  const misses = uniqMisses(s.misses);
   s.i = s.qs.length;
   page(`<section class="center done"><div class="eyebrow">${esc(s.title)}</div><div class="score">${pct}%</div><p class="muted">${s.right} of ${s.total} right</p>
       <p>${pct >= 90 ? 'Excellent! ਬਹੁਤ ਵਧੀਆ!' : pct >= 70 ? 'Good work. A little more practice on the misses.' : 'Keep going. The misses are listed below.'}</p></section>
-    ${misses.length ? `<section><h2>To practise again</h2>${misses.map((q) => { const [p, e] = describeQ(q); return `<div class="card"><div class="pa" lang="pa">${esc(p)}</div><div class="muted sm">${esc(e)}</div></div>`; }).join('')}</section>` : ''}
-    <div class="col gap10">${misses.length && misses.some((q) => q.type !== 'flash') ? '<button class="btn" id="again">Practise the misses</button>' : ''}<button class="btn ${misses.length ? 'ghost' : ''}" id="fin">Done</button></div>`);
+    ${misses.length ? `<section><h2>To practise again</h2>${misses.map((q) => { const [p, e] = describeQ(q); return `<div class="card"><div class="pa" lang="pa">${esc(p)}</div><div class="muted sm">${esc(e)}</div></div>`; }).join('')}<p class="muted sm">Missed questions also wait in My mistakes until you get them right twice.</p></section>` : ''}
+    <div class="col gap10">${misses.some((q) => q.type !== 'flash') ? '<button class="btn" id="again">Practise the misses</button>' : ''}<button class="btn ${misses.length ? 'ghost' : ''}" id="fin">Done</button></div>`);
   $('#fin').onclick = () => { const b = s.back; SES = null; go(b); };
-  const ag = $('#again'); if (ag) ag.onclick = () => startSession(s.chs, s.games, s.mode, 0, s.title, s.back, { qs: shuffle(misses.filter((q) => q.type !== 'flash').map((q) => ({ ...q, again: false }))) });
+  const ag = $('#again'); if (ag) ag.onclick = () => practiseMisses(s, misses);
+}
+const uniqMisses = (list) => list.filter((q, k, a) => a.findIndex((x) => describeQ(x)[0] === describeQ(q)[0]) === k);
+function practiseMisses(s, misses) {
+  const qs = shuffle(misses.filter((q) => q.type !== 'flash').map((q) => ({ ...q, again: false })));
+  startSession(s.chs, s.games, s.mode, 0, 'The misses', s.back, { qs });
+  if (location.hash === '#/play') viewPlay();
+}
+
+// ---------- End of a mock test: mark what needs her eye, then the score ----------
+function viewMockDone() {
+  const s = SES; s.i = s.qs.length;
+  const open = s.res.filter((r) => r.ok === null);
+  if (open.length) {
+    const r = open[0], n = s.res.filter((x) => x.self).length, total = open.length + n, [, e] = describeQ(r.q);
+    page.last = null;
+    page(`<header><div class="eyebrow">Test finished · marking ${n + 1} of ${total}</div><h1>Check your answer</h1><p class="muted">${s.mode === 'paper' ? 'Compare what you wrote on paper, letter by letter.' : 'These can be right in other words. Does yours mean the same?'}</p></header>
+      <section class="card"><div class="row gap8 sm muted"><span class="badge amber sm">${r.q.ch}</span>${GAMES[r.q.type].name}</div>
+        <p class="${r.q.type === 'translate' || r.q.type === 'ask' ? 'pa sentence" lang="pa' : 'prompt sm2'}">${esc(r.q.type === 'translate' || r.q.type === 'ask' ? r.q.s.pa : r.q.type === 'write' ? r.q.prompt : e)}</p></section>
+      ${r.given ? `<section><div class="eyebrow">You wrote</div><div class="mine">${esc(r.given)}</div></section>` : ''}
+      <section><div class="eyebrow">Answer</div><div class="ans">${r.correct}</div></section>
+      <div class="row gap10"><button class="btn ghost grow" id="miss">I missed it</button><button class="btn grow" id="got">I got it</button></div>`);
+    const done = (ok) => { r.ok = ok; r.self = true; viewMockDone(); };
+    $('#got').onclick = () => done(true); $('#miss').onclick = () => done(false);
+    return;
+  }
+  const group = (f) => { const g = {}; s.res.forEach((r) => { const k = f(r); (g[k] || (g[k] = [0, 0]))[1]++; if (r.ok) g[k][0]++; }); return g; };
+  if (!s.scored) {
+    s.scored = { at: Date.now(), mins: Math.max(1, Math.round((Date.now() - s.t0) / MIN)) };
+    s.res.forEach((r) => { r.undo = tally(r.q, r.ok, r.written); });
+    S.mocks.push(s.entry = { date: today(), n: s.res.length }); S.mocks = S.mocks.slice(-20);
+  }
+  const right = s.res.filter((r) => r.ok).length, pct = Math.round(100 * right / s.res.length);
+  const byCh = group((r) => r.q.ch), byType = group((r) => r.q.type), wrong = s.res.filter((r) => !r.ok);
+  S.lastMock = Object.assign(s.entry, { score: pct, ch: byCh, type: byType }); save();
+  page(`<section class="center done"><div class="eyebrow">Written mock test</div><div class="score">${pct}%</div><p class="muted">${right} of ${s.res.length} right · ${s.scored.mins} min</p></section>
+    ${mockBreakdown(byType, byCh)}
+    ${wrong.length ? `<section><h2>What to look at</h2>${wrong.map((r) => { const q = r.q, [p, e] = describeQ(q); return `<div class="card"><div class="row gap8 sm muted"><span class="badge amber sm">${q.ch}</span>${GAMES[q.type].name}</div>
+      <p class="sm ${q.type === 'translate' ? 'pa' : ''}">${esc(q.type === 'translate' ? q.s.pa : q.type === 'ask' ? q.s.pa : e)}</p>
+      ${r.self && !r.given ? '' : r.given ? `<div class="sm muted">You wrote</div><div class="mine ${q.type === 'translate' ? 'sm2' : 'pa'}">${esc(r.given)}</div>` : '<div class="sm muted">Skipped</div>'}
+      <div class="ans mt4">${rightHtml(q)}</div>${whyBox(q, r.reason)}${!r.self && r.given && q.type !== 'blank' && !q.letters && !q.word ? `<button class="link btnlink" data-mine="${s.res.indexOf(r)}">Mine is also right</button>` : ''}</div>`; }).join('')}</section>` : '<p class="center">Every answer right. ਬਹੁਤ ਵਧੀਆ!</p>'}
+    <div class="col gap10">${wrong.length ? '<button class="btn" id="again">Practise the misses</button>' : ''}<button class="btn ${wrong.length ? 'ghost' : ''}" id="fin">Done</button></div>`);
+  on(app(), '[data-mine]', 'click', (b) => { const r = s.res[+b.dataset.mine]; r.ok = true; r.undo(); viewMockDone(); });
+  $('#fin').onclick = () => { const b = s.back; SES = null; go(b); };
+  const ag = $('#again'); if (ag) ag.onclick = () => practiseMisses({ ...s, mock: false }, uniqMisses(wrong.map((r) => r.q)));
+}
+function mockBreakdown(byType, byCh) {
+  const bar = (label, [a, b]) => `<div class="mbar"><span class="sm">${label}</span><span class="bar"><i style="width:${Math.round(100 * a / b)}%"></i></span><span class="sm strong">${a}/${b}</span></div>`;
+  const cls = ([a, b]) => a / b >= 0.8 ? 'hi' : a / b >= 0.5 ? 'mid' : 'lo';
+  return `<section class="card"><h2>By question type</h2>${Object.keys(byType).map((t) => bar(GAMES[t].name, byType[t])).join('')}</section>
+    <section class="card"><h2>By chapter</h2><div class="heat">${Object.keys(byCh).map(Number).sort((a, b) => a - b).map((n) => `<a class="cell ${cls(byCh[n])}" href="#/ch/${n}" aria-label="Chapter ${n}, ${byCh[n][0]} of ${byCh[n][1]} right"><b>${n}</b><span>${byCh[n][0]}/${byCh[n][1]}</span></a>`).join('')}</div></section>`;
 }
 
 // ---------- Router ----------
@@ -2056,11 +2652,15 @@ function route() {
     case 'setup': return viewSetup(p[1] === 'set' ? p[2] : null);
     case 'progress': return viewProgress();
     case 'settings': return viewSettings();
-    case 'review': return viewReview(p[1] ? +p[1] : null);
+    case 'review': return viewReview(p[1] ? +p[1] : null, p[2] === 's');
+    case 'mock': return viewMock();
+    case 'mistakes': return viewMistakes();
+    case 'tables': return viewTables(p[1]);
+    case 'search': return viewSearch();
     case 'play': return viewPlay();
     default: return viewHome();
   }
 }
 window.addEventListener('hashchange', route);
-window.addEventListener('DOMContentLoaded', () => { indexChapters(); route(); });
+window.addEventListener('DOMContentLoaded', () => { indexChapters(); applyTheme(); route(); });
 </script></body></html>
