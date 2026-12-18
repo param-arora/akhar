@@ -1128,7 +1128,12 @@ function nav(active) {
   const item = (href, k, label, id) => `<a href="${href}" class="${active === id ? 'on' : ''}" ${active === id ? 'aria-current="page"' : ''}>${icon(k)}${label}</a>`;
   return `<nav class="tabs" aria-label="Main">${item('#/', 'home', 'Home', 'home')}${item('#/chapters', 'book', 'Chapters', 'chapters')}${item('#/setup', 'pen', 'Practice', 'setup')}${item('#/progress', 'chart', 'Progress', 'progress')}</nav>`;
 }
-function page(body, active) { app().innerHTML = `<main class="scroll">${body}</main>${active ? nav(active) : ''}`; window.scrollTo(0, 0); }
+// Redrawing the same screen (a toggle, a tab) keeps the scroll position; a new screen starts at the top.
+function page(body, active) {
+  const same = page.last === location.hash, y = window.scrollY;
+  app().innerHTML = `<main class="scroll">${body}</main>${active ? nav(active) : ''}`;
+  window.scrollTo(0, same ? y : 0); page.last = location.hash;
+}
 const pctLabel = (p) => p == null ? 'New' : p + '%';
 const knownLabel = (p) => p == null ? 'not started' : p + '% known';
 const chRange = (list) => {
@@ -1175,7 +1180,7 @@ function viewChapters() {
     }).join('')}</div>
     ${sel.length ? `<div class="spacer"></div><div class="selbar"><div class="sm"><b>${sel.length} chapter${sel.length > 1 ? 's' : ''}</b> · Ch ${chRange(sel)}</div>
       <div class="row gap10"><button class="btn ghost" id="saveset">Save as set</button><a class="btn grow" href="#/setup">Practise these</a></div></div>` : ''}`, 'chapters');
-  on(app(), '.chtoggle', 'click', (el) => { const n = +el.dataset.n; S.sel = S.sel.includes(n) ? S.sel.filter((x) => x !== n) : [...S.sel, n].sort((a, b) => a - b); save(); const y = window.scrollY; viewChapters(); window.scrollTo(0, y); });
+  on(app(), '.chtoggle', 'click', (el) => { const n = +el.dataset.n; S.sel = S.sel.includes(n) ? S.sel.filter((x) => x !== n) : [...S.sel, n].sort((a, b) => a - b); save(); viewChapters(); });
   on(app(), '#clear', 'click', () => { S.sel = []; save(); viewChapters(); });
   on(app(), '#saveset', 'click', () => askName('Name this practice set', '', (name) => {
     S.sets.push({ id: 's' + Date.now(), name, chapters: [...S.sel] }); save(); toast('Saved "' + name + '"'); viewChapters();
@@ -1317,6 +1322,7 @@ function viewReview(n) {
 
 function viewPlay() {
   if (!SES) return go('#/');
+  page.last = null;
   if (SES.i >= SES.qs.length) return viewDone();
   const q = SES.qs[SES.i], g = GAMES[q.type];
   const pct = Math.round(100 * SES.i / SES.qs.length);
