@@ -716,8 +716,8 @@ CHAPTERS.push(
   sentences: [
     ['ਤੂੰ ਅੱਜ ਸਵੇਰੇ ਕੀ ਕਰ ਰਿਹਾ ਸੀ?', 'What were you doing this morning?'], ['ਅੱਜ ਸਵੇਰੇ ਮੈਂ ਆਪਣੀ ਕਾਰ ਧੋ ਰਿਹਾ ਸਾਂ।', 'This morning I was washing my car.'],
     ['ਅੱਧਾ ਘੰਟਾ ਪਹਿਲਾਂ ਤੂੰ ਕੀ ਕਰ ਰਿਹਾ ਸੀ?', 'What were you doing half an hour ago?'],
-    ['ਮੈਂ ਟੀਵੀ ਉੱਪਰ ਪੰਜਾਬੀ ਦਾ ਪ੍ਰੋਗਰਾਮ ਦੇਖ ਰਿਹਾ ਸੀ।', 'I was watching a Punjabi programme on TV.'],
-    ['ਇਹ ਪ੍ਰੋਗਰਾਮ ਟਰਾਂਟੋ ਤੋਂ ਆ ਰਿਹਾ ਸੀ।', 'This programme was coming from Toronto.'],
+    ['ਮੈਂ ਟੀਵੀ ਉੱਪਰ ਪੰਜਾਬੀ ਦਾ ਪ੍ਰੋਗਰਾਮ ਦੇਖ ਰਿਹਾ ਸੀ।', 'I was watching a Punjabi program on TV.'],
+    ['ਇਹ ਪ੍ਰੋਗਰਾਮ ਟਰਾਂਟੋ ਤੋਂ ਆ ਰਿਹਾ ਸੀ।', 'This program was coming from Toronto.'],
     ['ਮੈਨੂੰ ਭੰਗੜੇ ਦੇ ਗੀਤ ਸਿਰਫ ਪਾਰਟੀ ਵਿਚ ਹੀ ਚੰਗੇ ਲੱਗਦੇ ਹਨ।', 'I only like bhangra songs at parties.'],
     ['ਮੈਂ ਆਪਣੀ ਪੰਜਾਬੀ ਦੀ ਕਿਤਾਬ ਪੜ੍ਹ ਰਿਹਾ ਸਾਂ।', 'I was reading my Punjabi book.'],
     ['ਮਾਤਾ ਜੀ, ਤੁਸੀਂ ਕੀ ਕਰ ਰਹੇ ਸੀ?', 'Mother, what were you doing?'], ['ਮੈਂ ਤੇਰੇ ਵਾਸਤੇ ਪਰੌਂਠੇ ਪਕਾ ਰਹੀ ਸਾਂ।', 'I was cooking parathas for you.'],
@@ -969,8 +969,10 @@ const normEn = (s) => s.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9
 const EN_SHORT = { "i'm": 'i am', "you're": 'you are', "he's": 'he is', "she's": 'she is', "it's": 'it is', "we're": 'we are', "they're": 'they are',
   "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not',
   "what's": 'what is', "where's": 'where is', "who's": 'who is', "that's": 'that is', "i'll": 'i will', "we'll": 'we will', "you'll": 'you will', "won't": 'will not', "can't": 'cannot' };
+// The app shows Canadian spelling; American and British spellings are accepted too.
+const EN_SPELL = { programme: 'program', programmes: 'programs', favorite: 'favourite', favorites: 'favourites' };
 const enWords = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean)
-  .flatMap((w) => (EN_SHORT[w] || w).split(' ')).filter((w) => !['a', 'an', 'the'].includes(w)).map((w) => w.replace(/'/g, '')).join(' ');
+  .flatMap((w) => (EN_SHORT[w] || EN_SPELL[w] || w).split(' ')).filter((w) => !['a', 'an', 'the'].includes(w)).map((w) => w.replace(/'/g, '')).join(' ');
 // A typed English answer matches if it equals the booklet's, with or without the words in brackets.
 const enMatch = (typed, ans) => { const t = enWords(typed); return [ans.replace(/\(.*?\)/g, ' '), ans.replace(/[()]/g, ' ')].some((a) => enWords(a) === t); };
 
