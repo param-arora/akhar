@@ -187,6 +187,23 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .pool:not(:has(button:enabled)) { display: none; }
 .flash #back { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .card.row { display: flex; }
+/* finger-writing pad */
+.inrow { display: flex; gap: 8px; } .inrow input { flex: 1; min-width: 0; }
+.penbtn { width: 54px; flex: none; border-radius: 12px; background: var(--surface); font-size: 24px; }
+body.pad-open .penbtn { background: var(--accent); }
+body.pad-open .tfbtns, body.pad-open .kbhint { display: none; }
+body.pad-open .play { padding-bottom: 470px; }
+.pad { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; z-index: 20; background: var(--surface);
+  border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(34,27,22,.15); padding: 10px 12px calc(10px + var(--safe-b)); display: flex; flex-direction: column; gap: 8px; }
+.cands { display: flex; gap: 6px; min-height: 54px; align-items: center; justify-content: center; }
+.cand { flex: 1; max-width: 72px; height: 54px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); font-size: 28px; }
+.cand.top { border-color: var(--accent); background: #FFF5EE; }
+.board { width: 100%; height: 210px; background: #fff; border-radius: 14px; border: 1.5px solid var(--line); touch-action: none; display: block; }
+.signs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.sign { height: 40px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 27px; line-height: 1; }
+.padctl { display: flex; gap: 5px; } .padctl button { flex: 1; height: 42px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+.padctl .go { background: var(--accent); color: #fff; border: 0; }
+.padhint { margin: 0; text-align: center; }
 </style></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><script>
 const CHAPTERS = [];
 // Chapters 1–7, typed from the second booklet (download 2.pdf).
@@ -1286,13 +1303,164 @@ function viewSettings() {
   page(`<a class="back" href="#/">${icon('back', 18)}Home</a><header><h1>Settings</h1></header>
     <section class="card"><h2>Typing Punjabi on iPhone</h2><ol class="sm steps"><li>Open the iPhone <b>Settings</b> app → General → Keyboard → Keyboards → Add New Keyboard → <b>Punjabi</b>.</li><li>In the app, tap the globe key on the keyboard to switch to Gurmukhi.</li><li>Vowel signs (ਾ ਿ ੀ ੁ ੂ ੇ ੈ ੋ ੌ) are on the keyboard next to the letters; hold a key for more.</li></ol>
       <label class="sm" for="try">Try it here:</label><input id="try" lang="pa" class="pa answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ"></section>
+    <section class="card"><h2>Finger writing</h2><p class="sm muted">In Type mode, tap ✍️ to draw letters with your finger. Each time you pick the right letter, the app learns your handwriting a little more.
+      ${Object.keys(S.hand || {}).length ? `It has learned ${Object.values(S.hand).reduce((a, l) => a + l.length, 0)} of your drawings.` : ''}</p>
+      ${Object.keys(S.hand || {}).length ? '<button class="btn ghost" id="forget">Forget my handwriting</button>' : ''}</section>
     <section class="card"><h2>Add to Home Screen</h2><p class="sm muted">In Safari, tap the Share button, then <b>Add to Home Screen</b>. It then opens like an app and keeps your progress.</p></section>
     <section class="card"><h2>Backup</h2><p class="sm muted">Progress is saved on this phone only. Copy a backup now and then, and paste it back on a new phone.</p>
       <div class="row gap10"><button class="btn ghost grow" id="copy">Copy backup</button><button class="btn ghost grow" id="restore">Restore</button></div></section>
     <section class="card"><h2>Start over</h2><p class="sm muted">Clears every card, score and set on this phone.</p><button class="btn ghost danger" id="reset">Reset all progress</button></section>`);
   on(app(), '#copy', 'click', async () => { const txt = JSON.stringify(S); try { await navigator.clipboard.writeText(txt); toast('Backup copied. Paste it into Notes to keep it.'); } catch (e) { prompt('Copy this backup:', txt); } });
   on(app(), '#restore', 'click', () => { const t = prompt('Paste a backup here:'); if (!t) return; try { const s = JSON.parse(t); if (s.v !== 1) throw 0; S = Object.assign(DEFAULT_STATE(), s); save(); toast('Backup restored'); go('#/'); } catch (e) { toast('That is not a valid backup'); } });
+  on(app(), '#forget', 'click', () => { if (confirm('Forget the handwriting the app has learned?')) { S.hand = {}; save(); viewSettings(); } });
   on(app(), '#reset', 'click', () => { if (confirm('Reset all progress? This cannot be undone.')) { S = DEFAULT_STATE(); save(); go('#/'); } });
+}
+// ---------- Finger writing: draw one letter, pick from the closest matches ----------
+// Recognition runs on the phone. Each letter is compared with the font's shape and with
+// drawings she has confirmed before, so it learns her handwriting as she uses it.
+'use strict';
+
+// Letters with a dot below (ਸ਼ ਜ਼ ...) are drawn without it, then the ਼ button adds the dot.
+const HAND_LETTERS = [...'ੳਅੲਸਹਕਖਗਘਙਚਛਜਝਞਟਠਡਢਣਤਥਦਧਨਪਫਬਭਮਯਰਲਵੜਆਇਈਉਊਏਐਓਔ'];
+const HAND_SIGNS = ['\u0A3E', '\u0A3F', '\u0A40', '\u0A41', '\u0A42', '\u0A47', '\u0A48', '\u0A4B', '\u0A4C', '\u0A02', '\u0A70', '\u0A71', '\u0A4D', '\u0A3C'];
+const G = 32, FIT = 26, INK = 2.6;            // grid size, letter size inside it, stroke width
+const HAND_FONT = '"Noto Sans Gurmukhi", "Gurmukhi MN", "Mukta Mahee", sans-serif';
+let handTemplates = null;                      // [{ch, ink, dt}]
+
+const gridCanvas = () => { const c = document.createElement('canvas'); c.width = c.height = G; return c; };
+function inkOf(ctx) {
+  const d = ctx.getImageData(0, 0, G, G).data, ink = new Uint8Array(G * G);
+  for (let i = 0; i < G * G; i++) ink[i] = d[i * 4 + 3] > 80 ? 1 : 0;
+  return ink;
+}
+// Distance from every cell to the nearest ink cell (two-pass chamfer)
+function distMap(ink) {
+  const D = new Float32Array(G * G), BIG = 99;
+  for (let i = 0; i < G * G; i++) D[i] = ink[i] ? 0 : BIG;
+  const at = (x, y) => (x < 0 || y < 0 || x >= G || y >= G) ? BIG : D[y * G + x];
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const i = y * G + x; D[i] = Math.min(D[i], at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.4, at(x + 1, y - 1) + 1.4);
+  }
+  for (let y = G - 1; y >= 0; y--) for (let x = G - 1; x >= 0; x--) {
+    const i = y * G + x; D[i] = Math.min(D[i], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.4, at(x - 1, y + 1) + 1.4);
+  }
+  return D;
+}
+// Render a character from the font, cropped and scaled the same way as a drawing
+function glyphInk(ch, font = HAND_FONT) {
+  const S = 160, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'); x.font = `110px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, S / 2, S / 2);
+  const d = x.getImageData(0, 0, S, S).data; let x0 = S, y0 = S, x1 = -1, y1 = -1;
+  for (let y = 0; y < S; y++) for (let k = 0; k < S; k++) if (d[(y * S + k) * 4 + 3] > 80) { if (k < x0) x0 = k; if (k > x1) x1 = k; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, s = FIT / Math.max(w, h), g = gridCanvas(), gx = g.getContext('2d');
+  gx.drawImage(c, x0, y0, w, h, (G - w * s) / 2, (G - h * s) / 2, w * s, h * s);
+  return inkOf(gx);
+}
+// Turn finger strokes ([[x,y],...] per stroke) into the same 32×32 grid
+function strokesInk(strokes, padSize) {
+  const pts = strokes.flat(); if (!pts.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const w = x1 - x0, h = y1 - y0, s = FIT / Math.max(w, h, padSize * 0.15);
+  const ox = (G - w * s) / 2 - x0 * s, oy = (G - h * s) / 2 - y0 * s;
+  const g = gridCanvas(), x = g.getContext('2d');
+  x.lineWidth = INK; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#000'; x.fillStyle = '#000';
+  for (const st of strokes) {
+    x.beginPath(); x.moveTo(st[0][0] * s + ox, st[0][1] * s + oy);
+    if (st.length === 1) { x.arc(st[0][0] * s + ox, st[0][1] * s + oy, INK / 2, 0, 7); x.fill(); continue; }
+    for (const [px, py] of st) x.lineTo(px * s + ox, py * s + oy);
+    x.stroke();
+  }
+  return inkOf(x);
+}
+// How different two shapes are: average distance from each one's ink to the other's
+function shapeDist(a, aDt, b, bDt) {
+  let sa = 0, na = 0, sb = 0, nb = 0;
+  for (let i = 0; i < G * G; i++) { if (a[i]) { sa += bDt[i]; na++; } if (b[i]) { sb += aDt[i]; nb++; } }
+  return (na ? sa / na : 9) + (nb ? sb / nb : 9);
+}
+const packInk = (ink) => { let s = ''; for (let i = 0; i < ink.length; i += 4) s += (ink[i] | ink[i + 1] << 1 | ink[i + 2] << 2 | ink[i + 3] << 3).toString(16); return s; };
+const unpackInk = (s) => { const ink = new Uint8Array(G * G); for (let i = 0; i < s.length; i++) { const v = parseInt(s[i], 16); for (let b = 0; b < 4; b++) ink[i * 4 + b] = (v >> b) & 1; } return ink; };
+
+async function loadHandTemplates() {
+  if (handTemplates) return;
+  try { await document.fonts.load('110px "Noto Sans Gurmukhi"', 'ਕ'); } catch (e) { }
+  handTemplates = HAND_LETTERS.map((ch) => { const ink = glyphInk(ch); return ink && { ch, ink, dt: distMap(ink) }; }).filter(Boolean);
+}
+// Best matches for a drawing, closest first
+function recognise(ink, n = 5) {
+  const dt = distMap(ink), best = {};
+  const consider = (ch, t, tDt, weight) => { const d = shapeDist(ink, dt, t, tDt) * weight; if (!(ch in best) || d < best[ch]) best[ch] = d; };
+  for (const t of handTemplates) consider(t.ch, t.ink, t.dt, 1);
+  for (const [ch, list] of Object.entries(S.hand || {})) for (const p of list) { const t = unpackInk(p); consider(ch, t, distMap(t), 0.8); }
+  return Object.entries(best).sort((a, b) => a[1] - b[1]).slice(0, n).map(([ch]) => ch);
+}
+// Remember a confirmed drawing (up to 4 per letter)
+function learnHand(ch, ink) {
+  S.hand = S.hand || {}; const list = S.hand[ch] || (S.hand[ch] = []);
+  list.push(packInk(ink)); if (list.length > 4) list.shift(); save();
+}
+
+// ---------- The pad ----------
+let PAD = null;
+function openPad(inp) {
+  if (PAD) return;
+  S.setup.pad = true; save();
+  inp.readOnly = true; inp.blur();
+  const el = document.createElement('div'); el.className = 'pad'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Finger writing pad');
+  el.innerHTML = `<div class="cands" aria-live="polite"><span class="muted sm">Draw one letter</span></div>
+    <canvas class="board" aria-label="Drawing area"></canvas>
+    <div class="signs">${HAND_SIGNS.map((s) => `<button type="button" class="sign pa" lang="pa" data-s="${s}" aria-label="${esc(SIGN_NAMES[s] || 'pair bindi')}">${s}</button>`).join('')}</div>
+    <div class="padctl"><button type="button" data-a="kb">Keyboard</button><button type="button" data-a="undo">Undo</button><button type="button" data-a="clear">Clear</button>
+      <button type="button" data-a="space">Space</button><button type="button" data-a="del" aria-label="Delete last character">⌫</button><button type="button" data-a="check" class="go">Check</button></div>
+    <p class="xs muted padhint">Signs go after their letter, even ਿ. For ਸ਼ ਜ਼ ਫ਼, draw the letter then tap ਼.</p>`;
+  $('.play').appendChild(el); document.body.classList.add('pad-open');
+  const cv = $('.board', el), ctx = cv.getContext('2d');
+  let strokes = [], cur = null, size = 0;
+  const fit = () => {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; size = r.height;
+    cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
+  };
+  const draw = () => {
+    const w = cv.width / (window.devicePixelRatio || 1), h = size;
+    ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#E3D6C3'; ctx.lineWidth = 1; ctx.setLineDash([5, 5]);
+    for (const f of [0.26, 0.8]) { ctx.beginPath(); ctx.moveTo(10, h * f); ctx.lineTo(w - 10, h * f); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.strokeStyle = '#221B16'; ctx.lineWidth = 7; ctx.lineCap = ctx.lineJoin = 'round';
+    for (const st of strokes) { ctx.beginPath(); ctx.moveTo(...st[0]); if (st.length === 1) ctx.lineTo(st[0][0] + 0.1, st[0][1]); for (const p of st) ctx.lineTo(...p); ctx.stroke(); }
+  };
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let lastInk = null;
+  const showCands = async () => {
+    const box = $('.cands', el);
+    if (!strokes.length) { box.innerHTML = '<span class="muted sm">Draw one letter</span>'; return; }
+    await loadHandTemplates();
+    lastInk = strokesInk(strokes, size);
+    const list = recognise(lastInk);
+    box.innerHTML = list.map((c, k) => `<button type="button" class="cand pa ${k === 0 ? 'top' : ''}" lang="pa" data-c="${c}">${c}</button>`).join('');
+    on(box, '.cand', 'click', (b) => { const c = b.dataset.c; learnHand(c, lastInk); put(c); strokes = []; draw(); showCands(); });
+  };
+  const put = (t) => { inp.value += t; inp.dispatchEvent(new Event('input')); };
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = [pos(e)]; strokes.push(cur); draw(); });
+  cv.addEventListener('pointermove', (e) => { if (!cur) return; e.preventDefault(); cur.push(pos(e)); draw(); });
+  const end = () => { if (!cur) return; cur = null; showCands(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  on(el, '[data-s]', 'click', (b) => put(b.dataset.s));
+  on(el, '[data-a]', 'click', (b) => {
+    const a = b.dataset.a;
+    if (a === 'undo') { strokes.pop(); draw(); showCands(); }
+    else if (a === 'clear') { strokes = []; draw(); showCands(); }
+    else if (a === 'space') put(' ');
+    else if (a === 'del') { inp.value = [...inp.value].slice(0, -1).join(''); }
+    else if (a === 'check') $('#tf').requestSubmit();
+    else if (a === 'kb') { S.setup.pad = false; save(); closePad(); inp.focus(); }
+  });
+  PAD = { el, inp };
+  requestAnimationFrame(fit); loadHandTemplates();
+}
+function closePad() {
+  if (!PAD) return;
+  PAD.inp.readOnly = false; PAD.el.remove(); PAD = null; document.body.classList.remove('pad-open');
 }
 // ---------- Playing a session: one question at a time ----------
 'use strict';
@@ -1321,6 +1489,7 @@ function viewReview(n) {
 }
 
 function viewPlay() {
+  closePad();
   if (!SES) return go('#/');
   page.last = null;
   if (SES.i >= SES.qs.length) return viewDone();
@@ -1360,16 +1529,18 @@ function revealBtn(label, fn) { return `<button class="btn" id="reveal">${label}
 
 // A Gurmukhi text box with Check and "Show answer".
 function typeBox(placeholder = 'Type in Gurmukhi') {
-  return `<form class="typeform" id="tf"><input id="ans" class="answer pa" lang="pa" ${TYPE_ATTRS} placeholder="${placeholder}" enterkeyhint="done">
-    <div class="row gap10"><button type="button" class="btn ghost" id="giveup">Show answer</button><button class="btn grow">Check</button></div>
-    <p class="xs muted kbhint">Switch to the Punjabi keyboard with the globe key.</p></form>`;
+  return `<form class="typeform" id="tf"><div class="inrow"><input id="ans" class="answer pa" lang="pa" ${TYPE_ATTRS} placeholder="${placeholder}" enterkeyhint="done">
+    <button type="button" class="penbtn" id="pen" aria-label="Write with your finger">✍️</button></div>
+    <div class="row gap10 tfbtns"><button type="button" class="btn ghost" id="giveup">Show answer</button><button class="btn grow">Check</button></div>
+    <p class="xs muted kbhint">Use the Punjabi keyboard (globe key), or tap ✍️ to write with your finger.</p></form>`;
 }
 function wireType(onCheck, onGiveUp) {
-  const f = $('#tf'), inp = $('#ans');
-  setTimeout(() => inp.focus(), 50);
+  const f = $('#tf'), inp = $('#ans'), pen = $('#pen');
+  if (pen) { pen.onclick = () => (PAD ? (S.setup.pad = false, save(), closePad(), inp.focus()) : openPad(inp)); inp.addEventListener('click', () => { if (PAD) { S.setup.pad = false; save(); closePad(); inp.focus(); } }); }
+  if (pen && S.setup.pad) openPad(inp); else setTimeout(() => inp.focus(), 50);
   if (inp.tagName === 'TEXTAREA') inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } };
-  f.onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v) return inp.focus(); inp.blur(); onCheck(v); };
-  $('#giveup').onclick = () => { inp.blur(); onGiveUp(); };
+  f.onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v) return PAD ? null : inp.focus(); closePad(); inp.blur(); onCheck(v); };
+  $('#giveup').onclick = () => { closePad(); inp.blur(); onGiveUp(); };
 }
 // Feedback for a typed Punjabi answer
 function checkTyped(q, typed, answer, context = '') {
