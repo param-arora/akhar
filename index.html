@@ -1044,18 +1044,60 @@ function alignWords(a, b) {
     else if (i < m && Math.abs(t[i][j] - t[i + 1][j] - GAP) < 1e-9) ops.push(['-', a[i++], null]);
     else ops.push(['+', null, b[j++]]);
   }
+  ops.cost = t[0][0];
   return ops;
 }
+// What happened to each word: ok, small (a slip that is not counted), sub (wrong word), extra, miss,
+// moved (right word, wrong place), stray (misspelt and in the wrong place), join (two words written as one), split (one word written as two).
+// at: the word's position in the right sentence.
+function diffWords(a, b) {
+  const raw = []; let at = 0;
+  for (const o of alignWords(a, b)) raw.push(o[0] === '=' ? { k: 'ok', got: o[1], want: o[2], at: at++ } : o[0] === '-' ? { k: 'extra', got: o[1] } : { k: 'miss', want: o[2], at: at++ });
+  raw.forEach((x, i) => { if (x.k === 'extra' && raw[i + 1] && raw[i + 1].k === 'miss') { x.pair = raw[i + 1]; x.pair.by = x; } });
+  // a misspelt word keeps its partner, unless the two words simply changed places
+  const held = (y) => y.by && alignWords([y.by.got], [y.want]).cost < 0.7 && !raw.some((z) => z.k === 'miss' && z !== y && lenient(z.want) === lenient(y.by.got));
+  // the same word written somewhere else
+  for (const x of raw) if (x.k === 'extra') {
+    const y = raw.find((z) => z.k === 'miss' && !z.gone && (z === x.pair || !held(z)) && lenient(z.want) === lenient(x.got));
+    if (y && y !== x.pair) { x.k = 'moved'; y.gone = true; }
+  }
+  const out = [];
+  for (const x of raw) {
+    if (x.gone || x.used) continue;
+    const y = x.pair;
+    if (x.k === 'extra' && y && !y.gone) { y.used = true; out.push({ k: lenient(x.got) === lenient(y.want) ? 'small' : 'sub', got: x.got, want: y.want, at: y.at }); }
+    else out.push(x);
+  }
+  // misspelt and in the wrong place
+  for (const x of out) if (x.k === 'extra') {
+    const near = out.filter((z) => z.k === 'miss').map((z) => [alignWords([x.got], [z.want]).cost, z]).sort((p, q) => p[0] - q[0])[0];
+    if (near && near[0] < 0.55) { const y = near[1]; Object.assign(x, { k: 'stray', want: y.want, at: y.at }); out.splice(out.indexOf(y), 1); }
+  }
+  // spaces in the wrong place
+  for (let i = 0; i + 1 < out.length; i++) {
+    const [x, y] = [out[i], out[i + 1]], ks = x.k + ' ' + y.k;
+    if ((ks === 'sub miss' || ks === 'miss sub') && lenient(x.got || y.got) === lenient(x.want + y.want)) out.splice(i, 2, { k: 'join', got: x.got || y.got, want: x.want + ' ' + y.want, at: x.at });
+    else if ((ks === 'sub extra' || ks === 'extra sub') && lenient(x.got + y.got) === lenient(x.want || y.want)) out.splice(i, 2, { k: 'split', got: x.got + ' ' + y.got, want: x.want || y.want, at: x.want ? x.at : y.at });
+  }
+  return out;
+}
+// Every word form the chapters use, to tell a wrong word from a misspelt one.
+let _real = null;
+const realWords = () => _real || (_real = new Set(Object.values(CH).flatMap((c) => [...c.words.map((w) => w.pa), ...c.sents.map((s) => s.pa), ...c.families.flat()]).flatMap((x) => normPa(x).split(' '))));
 // Explain how one written word differs from the right one, in letters and vowel signs.
 function explainWord(got, want) {
   const ops = lcs([...got.normalize('NFD')], [...want.normalize('NFD')]);
   const extra = ops.filter((o) => o[0] === '-').map((o) => o[1]);
   const missing = ops.filter((o) => o[0] === '+').map((o) => o[2]);
   if (extra.length === 1 && missing.length === 1 && extra[0] === missing[0]) return SIGN_NAMES[extra[0]] ? `${signName(extra[0])} is on the wrong letter` : 'letters are in the wrong order';
+  const spot = ops.findIndex((o) => o[0] !== '=');
+  if (extra.length === 1 && missing.length === 1 && ops[spot + 1][0] === '=') return `extra ${signName(extra[0])}, and missing ${signName(missing[0])}`;
+  if (extra.length === 1 && missing.length === 1 && !SIGN_NAMES[extra[0]] !== !SIGN_NAMES[missing[0]]) return realWords().has(got.normalize('NFC')) ? 'a different word' : 'spelling differs';
   if (extra.length === 1 && missing.length === 1) return `you wrote ${signName(extra[0])} where it needs ${signName(missing[0])}`;
   if (!extra.length && missing.length === 1) return `missing ${signName(missing[0])}`;
   if (extra.length === 1 && !missing.length) return `extra ${signName(extra[0])}`;
-  const same = ops.filter((o) => o[0] === '=').length;
+  const same = ops.filter((o) => o[0] === '=').length, stem = ops.findIndex((o) => o[0] !== '=');
+  if (realWords().has(got.normalize('NFC'))) return stem >= 2 && same * 2 >= [...want.normalize('NFD')].length ? 'a different ending' : 'a different word';
   return same * 2 < Math.max([...want.normalize('NFD')].length, 2) ? 'a different word' : 'spelling differs';
 }
 // Compare a typed Punjabi answer with the right one. Returns {ok, close, html, notes}
@@ -1063,18 +1105,19 @@ function checkPa(input, answer) {
   const a = normPa(input), b = normPa(answer);
   if (a === b) return { ok: true, close: false, notes: [] };
   if (lenient(a) === lenient(b)) return { ok: true, close: true, notes: ['Small spelling difference (addak ੱ, pair bindi ਼ or tippi ੰ). Counted as right.'] };
-  const ops = alignWords(a.split(' '), b.split(' '));
-  // pair up removed/added words that sit next to each other as substitutions
-  const words = [], notes = [];
-  for (let k = 0; k < ops.length; k++) {
-    const o = ops[k];
-    if (o[0] === '=') words.push({ t: o[1], cls: 'ok' });
-    else if (o[0] === '-' && ops[k + 1] && ops[k + 1][0] === '+') {
-      const want = ops[k + 1][2]; words.push({ t: o[1], cls: 'bad' });
-      notes.push(`<span class="pa">${esc(o[1])}</span> → <span class="pa">${esc(want)}</span>: ${esc(explainWord(o[1], want))}`); k++;
-    } else if (o[0] === '-') { words.push({ t: o[1], cls: 'bad' }); notes.push(`extra word <span class="pa">${esc(o[1])}</span>`); }
-    else { words.push({ t: '＿', cls: 'miss' }); notes.push(`missing word <span class="pa">${esc(o[2])}</span>`); }
+  const words = [], notes = [], d = diffWords(a.split(' '), b.split(' ')), w = (x) => `<span class="pa">${esc(x)}</span>`;
+  for (const x of d) {
+    words.push({ t: x.k === 'miss' ? '＿' : x.got, cls: x.k === 'ok' || x.k === 'small' ? 'ok' : x.k === 'miss' ? 'miss' : 'bad' });
+    if (x.k === 'small') notes.push(`${w(x.got)} → ${w(x.want)}: ${esc(explainWord(x.got, x.want))} (small, not counted)`);
+    if (x.k === 'sub') notes.push(`${w(x.got)} → ${w(x.want)}: ${esc(explainWord(x.got, x.want))}`);
+    if (x.k === 'stray') notes.push(`${w(x.got)} → ${w(x.want)}: ${esc(explainWord(x.got, x.want))}, and it is in the wrong place`);
+    if (x.k === 'extra') notes.push(`extra word ${w(x.got)}`);
+    if (x.k === 'miss') notes.push(`missing word ${w(x.want)}`);
+    if (x.k === 'join') notes.push(`${w(x.want)} is two words: leave a space`);
+    if (x.k === 'split') notes.push(`${w(x.want)} is one word: no space`);
   }
+  const moved = d.filter((x) => x.k === 'moved').map((x) => w(x.got));
+  if (moved.length) notes.unshift(d.every((x) => ['ok', 'small', 'moved'].includes(x.k)) ? 'Right words, but the order is different' : `${moved.join(', ')}: right word, wrong place`);
   return { ok: false, close: false, words, notes };
 }
 
@@ -1234,7 +1277,14 @@ const allWords = () => Object.values(CH).flatMap((c) => c.words);
 // Every Punjabi answer accepted for a vocab word's English prompt.
 function wordAnswers(w) { return uniq([w.pa, ...(['ਸਾਂ', 'ਸੈਂ', 'ਸੋ'].includes(w.pa) ? ['ਸੀ'] : []), ...(ALT[w.pa] || []), ...allWords().filter((x) => sameMeaning(w, x)).map((x) => x.pa)]); }
 // Every Punjabi answer accepted for a sentence's English prompt: itself and any sentence with the same English.
-function sentAnswers(s) { const k = normEn(s.en); return uniq([s.pa, ...Object.values(CH).flatMap((c) => c.sents).filter((x) => normEn(x.en) === k).map((x) => x.pa)]); }
+// The prompt says which "you" (informal or polite) and things like "(female)", so those must agree.
+const YOU_INF = /^(ਤੂੰ|ਤੈਨੂੰ|ਤੇਰ(ਾ|ੇ|ੀ|ੀਆਂ))$/, YOU_POL = /^(ਤੁਸੀਂ|ਤੁਹਾਨੂੰ|ਤੁਹਾਡ(ਾ|ੇ|ੀ|ੀਆਂ))$/;
+const youKind = (s) => { const t = tokens(s.pa); return t.some((x) => YOU_INF.test(x)) ? 'informal' : t.some((x) => YOU_POL.test(x)) ? 'polite' : ''; };
+const aside = (s) => ((s.en.match(/\((.*?)\)/) || [])[1] || '').replace(/^(polite|informal).*$/, '');
+function sentAnswers(s) {
+  const k = normEn(s.en), y = youKind(s), b = aside(s);
+  return uniq([s.pa, ...Object.values(CH).flatMap((c) => c.sents).filter((x) => normEn(x.en) === k && !(y && youKind(x) && youKind(x) !== y) && (!b || aside(x) === b)).map((x) => x.pa)]);
+}
 
 // One spelling for forms written several ways: ਇਸਦਾ / ਇਹਦਾ / ਇਸ ਦਾ, ਉਹਨਾਂ / ਉਨ੍ਹਾਂ, ਜਨਮਦਿਨ / ਜਨਮ ਦਿਨ.
 const canon = (s) => normPa(s).split(' ').map((t) => t.replace(/^ਇਹਨਾਂ$/, 'ਇਨ੍ਹਾਂ').replace(/^ਉਹਨਾਂ$/, 'ਉਨ੍ਹਾਂ').replace(/^ਜਨਮਦਿਨ$/, 'ਜਨਮ ਦਿਨ')
@@ -1259,21 +1309,66 @@ function sentForms(ans, en) {
 // "a" may be written ਇੱਕ or left out. Only where it stands before a noun or adjective.
 const noOne = (t, en) => (en.match(/\ban?\b/gi) || []).length !== 1 || /\bone\b/i.test(en) ? t
   : t.filter((x, i) => !(lenient(x) === 'ਇਕ' && i > 0 && t[i + 1] && !HELPERS.includes(t[i + 1]) && !['ਨਹੀਂ', 'ਵੀ', 'ਨੂੰ', 'ਨੇ', 'ਦਾ', 'ਦੇ', 'ਦੀ', 'ਦੀਆਂ', 'ਜੀ'].includes(t[i + 1])));
-// Check a typed answer against several right answers. Exact wins; then a sentence that differs
-// only in words that are also right there; else the result against the first answer.
-function checkPaAny(input, answers, en = '') {
-  let best = null;
+// Is it right as it stands? Exact wins; then a sentence that differs only in words that are also right there.
+function accepted(input, answers, en = '') {
+  const a = normPa(input).split(' '), ok = (x, y) => x.length === y.length && altFits(x, y, en), sp = (t) => canon(t.join(' ')).split(' ');
   for (const ans of answers) {
     const r = checkPa(input, ans);
     if (r.ok) return ans === answers[0] ? r : { ...r, alt: true, close: true, notes: [`The booklet has: <span class="pa">${esc(answers[0])}</span>`] };
-    if (!best) best = r;
-    const a = normPa(input).split(' '), ok = (x, y) => x.length === y.length && altFits(x, y, en);
-    const sp = (t) => canon(t.join(' ')).split(' ');
     if (en ? sentForms(ans, en).some((b) => ok(a, b) || ok(sp(noOne(a, en)), sp(noOne(b, en)))) : ok(a, tokens(ans))) {
       return { ok: true, close: true, alt: true, notes: [`The booklet has: <span class="pa">${esc(answers[0])}</span>`] };
     }
   }
-  return best;
+  return null;
+}
+// Reword a right sentence the way she worded hers, where her wording is also right, so that only real slips are pointed out.
+function reword(a, form, en) {
+  const ks = altKinds(form, en), d = diffWords(a, form), mine = {}, out = form.slice();
+  const alt = (i, got) => Object.keys(ks[i]).find((w) => ks[i][w] !== 'avoid' && lenient(w) === lenient(got)) || near(i, got);
+  // a misspelt word that looks more like another right word than like the booklet's
+  const near = (i, got) => { const far = (w) => alignWords([got], [w]).cost, b = Object.keys(ks[i]).filter((w) => ks[i][w] !== 'avoid').sort((p, q) => far(p) - far(q))[0]; return b && far(b) < 0.55 && far(b) < far(form[i]) - 0.05 ? b : undefined; };
+  for (const x of d) if (x.k === 'sub' && alt(x.at, x.got)) mine[x.at] = alt(x.at, x.got);
+  // ਰਿਹਾ → ਰਹੀ and the like go through the whole sentence, or not at all
+  for (const kind of WHOLE) {
+    const spots = form.map((t, i) => i).filter((i) => Object.values(ks[i]).includes(kind)), used = spots.filter((i) => mine[i] && ks[i][mine[i]] === kind);
+    const kept = d.filter((x) => (x.k === 'ok' || x.k === 'small') && spots.includes(x.at)).length;
+    if (used.length > kept) spots.forEach((i) => { if (!used.includes(i)) mine[i] = Object.keys(ks[i]).find((w) => ks[i][w] === kind); });
+    else used.forEach((i) => { delete mine[i]; });
+  }
+  for (const i in mine) out[i] = mine[i];
+  // ਇਸਦਾ / ਇਸ ਦਾ / ਇਹਦਾ: keep the way she wrote it
+  for (let i = 0; en && i < out.length; i++) {
+    const one = a.find((x) => out[i + 1] && !x.includes(' ') && canon(x) === canon(out[i] + ' ' + out[i + 1]));
+    if (one) { out.splice(i, 2, one); continue; }
+    if (a.includes(out[i])) continue;
+    const k = a.findIndex((x, j) => a[j + 1] && canon(x + ' ' + a[j + 1]) === canon(out[i])), same = a.find((x) => canon(x) === canon(out[i]));
+    if (k >= 0) out.splice(i, 1, a[k], a[k + 1]); else if (same) out[i] = same;
+  }
+  // "a" with or without ਇੱਕ
+  if (en) {
+    const one = (t) => t.length !== noOne(t, en).length, A = one(a), B = one(out);
+    if (B && !A) return noOne(out, en);
+    if (A && !B) { const e = diffWords(a, out), k = e.findIndex((x) => x.k === 'extra' && lenient(x.got) === 'ਇਕ'); if (k >= 0) { const nx = e.slice(k).find((x) => x.at !== undefined); if (nx) out.splice(nx.at, 0, e[k].got); } }
+  }
+  return out;
+}
+// Compare a wrong answer with the right answer nearest to it. target: that answer.
+function compareNearest(input, targets, shown) {
+  const a = tokens(input); let best = null, cost = Infinity;
+  const solid = (t) => lenient(t.join('')), bag = (t) => t.map(lenient).sort().join(' ');
+  for (const t of targets) {
+    const b = tokens(t), c = solid(a) === solid(b) ? 0.05 : bag(a) === bag(b) ? 0.1 : alignWords(a, b).cost + 0.5 * Math.abs(a.length - b.length);   // only the spaces, or only the order, differ; else prefer as many words as she wrote
+    if (c < cost - 1e-9) { cost = c; best = t; }
+  }
+  const r = { ...checkPa(input, best), target: best };
+  if (!r.ok && normPa(best) !== normPa(shown)) r.notes = [`Nearest right answer to yours: <span class="pa">${esc(best)}</span>`, ...r.notes];
+  return r;
+}
+// Check a typed answer against several right answers. A wrong one is compared with the nearest right one.
+function checkPaAny(input, answers, en = '') {
+  const good = accepted(input, answers, en); if (good) return good;
+  const a = tokens(input), near = answers.flatMap((ans) => (en ? sentForms(ans, en) : [tokens(ans)]).map((f) => reword(a, f, en).join(' ')));
+  return compareNearest(input, [...answers, ...uniq(near).filter((t) => !checkPa(input, t).ok && accepted(t, answers, en))], answers[0]);
 }
 // English, made neutral for he/she and his/her, used when the Punjabi doesn't say which.
 const NEUTRAL_PA = ['ਉਹ', 'ਇਹ', 'ਉਸ', 'ਇਸ', 'ਇਹਦਾ', 'ਇਹਦੇ', 'ਇਹਦੀ', 'ਉਹਦਾ', 'ਉਹਨੂੰ', 'ਇਹਨੂੰ', 'ਉਨ੍ਹਾਂ', 'ਇਨ੍ਹਾਂ', 'ਉਸਦਾ'];
@@ -1427,9 +1522,13 @@ function why(toks, i, got, en = '') {
   // ਮੇਰਾ / ਦਾ / ਕਾਲਾ ... match the noun
   const a = agreeing(t), b = agreeing(got);
   if (a && b && a.stem === b.stem) {
+    if (toks[i + 1] === 'ਧਿਆਨ') return '';   // ਸਾਰੇ ਧਿਆਨ ਨਾਲ ਸੁਣੋ: "everyone", not "all the attention"
     let k = i + 1; while (k < toks.length && (agreeing(toks[k]) && toks[k] !== 'ਦਾ' && !['ਦੇ', 'ਦੀ', 'ਦੀਆਂ'].includes(toks[k]) || NUMBERS.test(toks[k]))) k++;
     if (HELPERS.includes(toks[k]) && k === i + 1) k = i - 1;
-    const n = noun(k);
+    const n = noun(k), of = k > i && ['ਦਾ', 'ਦੇ', 'ਦੀ', 'ਦੀਆਂ'].includes(toks[k + 1]) ? agreeing(toks[k + 1]).end : '';
+    if (of && of === a.end && a.end !== 'mp') {   // ਆਪਣਾ ਸਕੂਲ ਦਾ ਕੰਮ: it may match ਕੰਮ, not ਸਕੂਲ
+      const m = noun(k + 2); return m && (a.end === 'ms' || n && n.g === 'm') && fits(m, a.end, k + 2) ? `${sayNoun(m, a.end)}, so ${P(t)}.` : '';
+    }
     if (n && k > i && ['ਜੀ', 'ਸਾਹਿਬ'].includes(toks[k + 1]) && a.end === 'mp') return `${P(toks[k + 1])} shows respect, so it takes the plural: ${P(t)}.`;
     if (n && k > i && a.end === 'mp' && n.g === 'm' && POSTP.includes(toks[k + 1]) && (!n.many || /ੇ$/.test(n.w))) return `${P(n.w)} is masculine and has ${P(toks[k + 1])} after it, so ${P(a.stem + (a.stem === 'ਨਵ' ? 'ਾਂ' : 'ਾ'))} becomes ${P(t)}.`;
     if (['ਜੀ', 'ਸਾਹਿਬ'].includes(toks[k + 1])) return '';
@@ -1483,19 +1582,11 @@ function why(toks, i, got, en = '') {
 }
 // Reasons for a whole typed sentence: the first two that a rule settles.
 function whySent(typed, answer, en = '') {
-  const a = tokens(typed), b = tokens(answer), ks = altKinds(b, en), out = []; let bi = 0;
-  const ops = alignWords(a, b);
-  for (let k = 0; k < ops.length; k++) {
-    const o = ops[k];
-    if (o[0] === '=') { bi++; continue; }
-    if (o[0] === '+') { bi++; continue; }
-    const pr = a.indexOf('ਨੇ') > 0 && o[1] === 'ਨੇ' && a.find((x, i) => a[i + 1] === 'ਨੇ' && BE_FOR[x]);
+  const a = tokens(typed), b = tokens(answer), ks = altKinds(b, en), out = [];
+  for (const x of diffWords(a, b)) {
+    const pr = x.got === 'ਨੇ' && (x.k === 'sub' || x.k === 'extra') && a.find((w, i) => a[i + 1] === 'ਨੇ' && BE_FOR[w]);
     if (pr) out.push(`${P(pr)} never takes ${P('ਨੇ')}.`);
-    if (ops[k + 1] && ops[k + 1][0] === '+') {
-      const ok = Object.keys(ks[bi] || {}).some((x) => ks[bi][x] !== 'avoid' && lenient(x) === lenient(o[1]));
-      if (!ok && lenient(o[1]) !== lenient(b[bi])) out.push(why(b, bi, o[1], en));
-      bi++; k++;
-    }
+    if (x.k === 'sub' && !Object.keys(ks[x.at]).some((w) => ks[x.at][w] !== 'avoid' && lenient(w) === lenient(x.got))) out.push(why(b, x.at, x.got, en));
   }
   return uniq(out.filter(Boolean)).slice(0, 2).join('<br>');
 }
@@ -2382,14 +2473,16 @@ function wireType(onCheck, onGiveUp) {
 }
 // A table cell or a blank takes only the forms listed for it: a man's form is wrong in the woman's column.
 function checkList(typed, answers, where) {
-  const k = answers.findIndex((a) => checkPa(typed, a).ok), r = checkPa(typed, answers[Math.max(0, k)]);
+  const k = answers.findIndex((a) => checkPa(typed, a).ok);
+  if (k < 0) return compareNearest(typed, answers, answers[0]);
+  const r = checkPa(typed, answers[k]);
   return k > 0 ? { ...r, alt: true, close: true, notes: [`The ${where} has: ${P(answers[0])}`] } : r;
 }
 // Feedback for a typed Punjabi answer
 function checkTyped(q, typed, answer, context = '', answers = q.answers || [answer], en = q.en || '') {
   const r = q.type === 'cell' || q.type === 'blank' ? checkList(typed, answers, q.type === 'cell' ? 'table' : 'booklet') : checkPaAny(typed, answers, en);
   const mine = r.words ? `<div class="mine pa" lang="pa">${r.words.map((w) => `<span class="${w.cls}">${esc(w.t)}</span>`).join(' ')}</div>` : '';
-  const reason = r.ok ? '' : q.type === 'neg' ? negWhy(q, typed) : q.type === 'cell' ? cellWhy(q) : q.toks && q.type === 'blank' ? why(q.toks, q.i, typed, q.s.en) : whySent(typed, answer, en);
+  const reason = r.ok ? '' : q.type === 'neg' ? negWhy(q, typed, r.target) : q.type === 'cell' ? cellWhy(q) : q.toks && q.type === 'blank' ? why(q.toks, q.i, typed, q.s.en) : whySent(typed, r.target, en);
   answered(q, r.ok, { given: typed, reason, written: true, close: r.close, alt: r.alt, overrule: true, correct: r.alt ? '' : r.ok && !r.close ? '' : pa(answer) + context, extra: (r.alt ? `<div class="sm">${r.notes[0]}</div>` + context : '') + (r.ok ? '' : `<div class="eyebrow">You wrote</div>${mine}`) + (r.notes.length && !r.alt ? `<ul class="notes sm">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : '') });
 }
 // Multiple choice buttons
@@ -2448,7 +2541,7 @@ const RENDER = {
     if (ep && mode === 'type') wireType((v) => {
       const r = sent ? checkPaAny(v, sentAnswers(w), w.en) : checkPaAny(v, wordAnswers(w));
       const extra = r.ok ? `<div class="okline sm">${r.alt ? "Also right. " + r.notes[0] : r.close ? 'Almost perfect: ' + r.notes[0] : 'You wrote it correctly.'}</div>` :
-        `<div class="mine pa" lang="pa">${r.words.map((x) => `<span class="${x.cls}">${esc(x.t)}</span>`).join(' ')}</div><ul class="notes sm">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>${sent ? whyBox(q, whySent(v, w.pa, w.en)) : ''}`;
+        `<div class="mine pa" lang="pa">${r.words.map((x) => `<span class="${x.cls}">${esc(x.t)}</span>`).join(' ')}</div><ul class="notes sm">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>${sent ? whyBox(q, whySent(v, r.target, w.en)) : ''}`;
       showRate(r.ok ? 3 : 1, extra);
     }, () => showRate(1));
     else $('#reveal').onclick = () => showRate(0);
@@ -2543,7 +2636,7 @@ const RENDER = {
   ask(q, el) {
     const mode = SES.mode, after = `<div class="sm muted mt4">${esc(q.s.en)}</div>`;
     el.innerHTML = `<div class="eyebrow">Answer in Punjabi</div><div class="pa sentence" lang="pa">${esc(q.s.pa)}</div>
-      <div class="card note"><span class="muted sm">Say:</span> <b>${esc(q.en)}</b></div>
+      <div class="card note"><span class="muted sm">Say:</span> <b>${esc(youHint(q.answer, q.en))}</b></div>
       ${mode === 'tap' ? choices(q.opts, true) : mode === 'type' ? typeBox('Your answer') : `<p class="muted sm">Write your answer on paper.</p>${revealBtn()}`}`;
     if (mode === 'tap') wireChoices(q, q.opts, q.answer, false, pa(q.answer) + after);
     else if (mode === 'type') wireType((v) => checkTyped(q, v, q.answer, after), () => answered(q, false, { written: true, correct: pa(q.answer) + after }));
@@ -2563,13 +2656,13 @@ const RENDER = {
 };
 const NEG_RULE = `${P('ਨਹੀਂ')} goes just before the verb.`;
 const cellWhy = (q) => tableOf(q.tid).rule.replace(/([\u0A00-\u0A7F]+)/g, (x) => P(x));
-function negWhy(q, typed) {
+function negWhy(q, typed, target) {
   const a = tokens(typed), nah = a.filter((x) => lenient(x) === lenient(NAHI)).length;
   if (nah !== 1) return nah ? `Use ${P('ਨਹੀਂ')} only once.` : `A "not" sentence needs ${P('ਨਹੀਂ')}, just before the verb.`;
   const bare = (t) => t.filter((x) => lenient(x) !== lenient(NAHI)).map(lenient).join(' ');
   if (bare(a) === bare(tokens(q.s.pa)) || q.drop && bare(a) === bare(tokens(q.s.pa).slice(0, -1))) return NEG_RULE;
   if (!q.drop && bare(a) === bare(tokens(q.s.pa).slice(0, -1))) return HELPERS.slice(5).includes(tokens(q.s.pa).pop()) ? `Keep ${P(tokens(q.s.pa).pop())}: the past word is never dropped.` : `Keep ${P(tokens(q.s.pa).pop())} here. It is only dropped after a verb like ${P('ਜਾਂਦਾ')}.`;
-  return whySent(typed, q.answer, q.s.en);
+  return whySent(typed, target, q.s.en);
 }
 // A grammar table. With a question: that cell is blank, and so are the ones still to come.
 function tableHtml(t, q) {
