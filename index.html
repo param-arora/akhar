@@ -1031,6 +1031,21 @@ function lcs(a, b) {
   while (j < n) ops.push(['+', null, b[j++]]);
   return ops;
 }
+// Line up the written words with the right ones, pairing each wrong word with the one it looks most like.
+// Same output as lcs: a swapped word is a '-' followed straight away by a '+'.
+function alignWords(a, b) {
+  const L = (w) => [...w.normalize('NFD')], GAP = 0.6, m = a.length, n = b.length;
+  const swap = (x, y) => { if (x === y) return 0; const p = L(x), q = L(y); return 1.1 - 0.9 * lcs(p, q).filter((o) => o[0] === '=').length / Math.max(p.length, q.length); };
+  const t = Array.from({ length: m + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => (m - i + n - j) * GAP));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) t[i][j] = Math.min(t[i + 1][j + 1] + swap(a[i], b[j]), t[i + 1][j] + GAP, t[i][j + 1] + GAP);
+  const ops = []; let i = 0, j = 0;
+  while (i < m || j < n) {
+    if (i < m && j < n && Math.abs(t[i][j] - t[i + 1][j + 1] - swap(a[i], b[j])) < 1e-9) { if (a[i] === b[j]) ops.push(['=', a[i], b[j]]); else ops.push(['-', a[i], null], ['+', null, b[j]]); i++; j++; }
+    else if (i < m && Math.abs(t[i][j] - t[i + 1][j] - GAP) < 1e-9) ops.push(['-', a[i++], null]);
+    else ops.push(['+', null, b[j++]]);
+  }
+  return ops;
+}
 // Explain how one written word differs from the right one, in letters and vowel signs.
 function explainWord(got, want) {
   const ops = lcs([...got.normalize('NFD')], [...want.normalize('NFD')]);
@@ -1048,7 +1063,7 @@ function checkPa(input, answer) {
   const a = normPa(input), b = normPa(answer);
   if (a === b) return { ok: true, close: false, notes: [] };
   if (lenient(a) === lenient(b)) return { ok: true, close: true, notes: ['Small spelling difference (addak ੱ, pair bindi ਼ or tippi ੰ). Counted as right.'] };
-  const ops = lcs(a.split(' '), b.split(' '));
+  const ops = alignWords(a.split(' '), b.split(' '));
   // pair up removed/added words that sit next to each other as substitutions
   const words = [], notes = [];
   for (let k = 0; k < ops.length; k++) {
@@ -1469,7 +1484,7 @@ function why(toks, i, got, en = '') {
 // Reasons for a whole typed sentence: the first two that a rule settles.
 function whySent(typed, answer, en = '') {
   const a = tokens(typed), b = tokens(answer), ks = altKinds(b, en), out = []; let bi = 0;
-  const ops = lcs(a, b);
+  const ops = alignWords(a, b);
   for (let k = 0; k < ops.length; k++) {
     const o = ops[k];
     if (o[0] === '=') { bi++; continue; }
