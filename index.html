@@ -119,6 +119,7 @@ button.card.full { width: 100%; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .opt { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; font-size: 14.5px; text-align: left; }
 .opt .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--edge); flex: none; }
+.opt:disabled { opacity: .45; }
 .opt.on { border-color: var(--accent); background: var(--sel); } .opt.on .dot { border: 5px solid var(--accent); }
 
 /* progress */
@@ -163,6 +164,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .choice { padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); text-align: left; font-size: 16.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .choice.pa { font-size: 22px; }
 .choice:not(:disabled):active { transform: scale(.985); }
+.choice.sel { border-color: var(--accent); background: var(--sel); }
 .choice.right { border-color: var(--ok); background: var(--ok-bg); } .choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
 .built { min-height: 62px; border: 1.5px dashed var(--edge); border-radius: 14px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -240,10 +242,11 @@ body.pad-open #fb:empty { display: none; }
 .tbl td { font-size: 17.5px; white-space: nowrap; } .tbl .ask { background: var(--tint); color: var(--accent); font-weight: 700; text-align: center; border-radius: 8px; }
 /* make it negative */
 .slots { line-height: 2.1; } .slot { display: inline-grid; place-items: center; min-width: 34px; height: 38px; padding: 0 6px; border-radius: 10px; border: 1.5px dashed var(--accent); color: var(--accent); font-size: 18px; vertical-align: middle; margin: 0 5px; }
-.slot:first-child { margin-left: 0; } .slot:disabled:not(.right):not(.wrong) { display: none; }
+.slot.sel { border-style: solid; background: var(--sel); } .slot:first-child { margin-left: 0; } .slot:disabled:not(.right):not(.wrong) { display: none; }
 .slot:disabled { border-color: var(--edge); color: var(--muted); } .slot.right { border: 1.5px solid var(--ok); color: var(--ok); } .slot.wrong { border: 1.5px solid var(--bad); color: var(--bad); }
 /* reasons */
 .why { background: var(--mine); color: var(--ink); border-radius: 12px; padding: 10px 12px; } .why details { margin-top: 6px; } .why summary { color: var(--accent); font-weight: 600; font-size: 14px; padding: 4px 0; cursor: pointer; }
+.gotright summary { color: var(--accent); font-weight: 600; padding: 10px 0; cursor: pointer; } .gotright .card { margin-top: 10px; }
 .why .eyebrow { margin-bottom: 2px; } .mine.sm2 { font-size: 16px; }
 .mbar { display: grid; grid-template-columns: 130px 1fr 42px; align-items: center; gap: 10px; padding: 5px 0; } .mbar .strong { text-align: right; }
 .ans .sm .pa { font-size: 17px; }
@@ -251,11 +254,22 @@ body.pad-open #fb:empty { display: none; }
   .pad { gap: 5px; padding-top: 6px; } .cands { min-height: 44px; } .cand { height: 44px; flex-basis: 48px; font-size: 26px; } .more { height: 44px; }
   .sign { height: 32px; font-size: 24px; } .padctl button { height: 36px; } .boardwrap { min-height: 84px; }
 }
+/* Gerald's notes */
+#cheer { visibility: hidden; pointer-events: none; } #cheer:empty, body.pad-open #cheer { display: none; }
+#cheer.on { visibility: visible; animation: g-fade 8s both; }
+.by-g { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; text-align: left; } .g-end .by-g { margin: 14px auto 0; }
+.gerald { flex: none; width: 56px; height: 78px; overflow: visible; } .g-end .gerald { width: 84px; height: 117px; }
+.say { position: relative; display: flex; flex-direction: column; gap: 2px; background: #fff8ec; color: #33261c; border: 2px solid #33261c; border-radius: 14px; padding: 7px 12px; }
+.say .pa { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.say::before { content: ""; position: absolute; left: -7px; top: calc(50% - 5px); width: 10px; height: 10px; background: inherit; border: solid #33261c; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.gerald g { transform-box: view-box; } .g-all { transform-origin: 640px 1290px; } .g-wing { transform-origin: 575px 610px; }
+.on .g-all, .g-end .g-all { animation: g-nod .7s ease-in-out .5s 2 alternate; } .on .happy .g-wing, .on .love .g-wing { animation: g-flap .35s ease-in-out .5s 4 alternate; }
+@keyframes g-nod { to { transform: rotate(3deg); } } @keyframes g-flap { to { transform: rotate(8deg); } } @keyframes g-fade { 0%, 100% { opacity: 0; } 5%, 94% { opacity: 1; } }
 </style></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><script>
 const CHAPTERS = [];
 // Chapters 1–7, typed from the second booklet (download 2.pdf).
 // vocab: [punjabi, english, gender]  gender: 'm' | 'f' | '' (not a noun / both)
-// sentences: [punjabi, english]
+// sentences: [punjabi, english, [other punjabi wordings that are also right]]  (the third part is optional)
 // families: groups of forms that swap for each other (used for fill-the-blank choices)
 CHAPTERS.push(
 {
@@ -608,18 +622,18 @@ CHAPTERS.push(
   sentences: [
     ['ਕੱਲ੍ਹ ਤੇਰੇ ਨਾਲ ਕੌਣ ਸੀ?', 'Who was with you yesterday?'], ['ਕੱਲ੍ਹ ਮੇਰੇ ਨਾਲ ਮੇਰਾ ਛੋਟਾ ਭਰਾ ਸੀ।', 'My younger brother was with me yesterday.'],
     ['ਤੁਹਾਡਾ ਘਰ ਕਿੱਥੇ ਹੈ?', 'Where is your house?'], ['ਸਾਡਾ ਘਰ ਲਾਇਬਰੇਰੀ ਦੇ ਨਾਲ ਹੈ।', 'Our house is next to the library.'],
-    ['ਤੂੰ ਕਲਮ ਨਾਲ ਕੀ ਲਿਖਦਾ ਹੈਂ?', 'What do you write with the pen?'], ['ਮੈਂ ਕਲਮ ਨਾਲ ਪੰਜਾਬੀ ਦਾ ਸਬਕ ਲਿਖਦਾ ਹਾਂ।', 'I write my Punjabi lesson with the pen.'],
+    ['ਤੂੰ ਕਲਮ ਨਾਲ ਕੀ ਲਿਖਦਾ ਹੈਂ?', 'What do you write with the pen?'], ['ਮੈਂ ਕਲਮ ਨਾਲ ਪੰਜਾਬੀ ਦਾ ਸਬਕ ਲਿਖਦਾ ਹਾਂ।', 'I write the Punjabi lesson with the pen.'],
     ['ਚੰਗਾ, ਹੁਣ ਧਿਆਨ ਨਾਲ ਲਿਖ।', 'Good, now write carefully.'], ['ਤੇਰੇ ਹੱਥ ਵਿਚ ਕੀ ਹੈ?', 'What is in your hand?'],
     ['ਮੇਰੇ ਹੱਥ ਵਿਚ ਲਫਾਫਾ ਹੈ।', 'There is a bag in my hand.'], ['ਇਸ ਲਫਾਫੇ ਵਿਚ ਕੀ ਹੈ?', 'What is in this bag?'],
-    ['ਇਸ ਵਿਚ ਮੇਰੇ ਨਵੇਂ ਕੱਪੜੇ ਹਨ।', 'My new clothes are in it.'], ['ਇਹ ਕੱਪੜੇ ਕਿੰਨੇ ਵਿਚ ਖਰੀਦੇ ਹਨ?', 'How much did you buy these clothes for?'],
-    ['ਇਹ ਦੋ ਸੌ ਡਾਲਰ ਵਿਚ ਖਰੀਦੇ ਹਨ।', 'I bought them for two hundred dollars.'], ['ਇਹ ਕੱਪੜੇ ਕਿੱਥੋਂ ਖਰੀਦੇ ਹਨ?', 'Where did you buy these clothes?'],
-    ['ਇਹ ਕੱਪੜੇ ਦੀ ਦੁਕਾਨ ਵਿਚੋਂ ਖਰੀਦੇ ਹਨ।', 'I bought them from the clothes shop.'],
+    ['ਇਸ ਵਿਚ ਮੇਰੇ ਨਵੇਂ ਕੱਪੜੇ ਹਨ।', 'My new clothes are in it.'], ['ਇਹ ਕੱਪੜੇ ਕਿੰਨੇ ਵਿਚ ਖਰੀਦੇ ਹਨ?', 'How much did you buy these clothes for?', ['ਤੁਸੀਂ ਇਹ ਕੱਪੜੇ ਕਿੰਨੇ ਵਿਚ ਖਰੀਦੇ ਹਨ?', 'ਤੂੰ ਇਹ ਕੱਪੜੇ ਕਿੰਨੇ ਵਿਚ ਖਰੀਦੇ ਹਨ?']],
+    ['ਇਹ ਦੋ ਸੌ ਡਾਲਰ ਵਿਚ ਖਰੀਦੇ ਹਨ।', 'I bought them for two hundred dollars.', ['ਮੈਂ ਇਹ ਦੋ ਸੌ ਡਾਲਰ ਵਿਚ ਖਰੀਦੇ ਹਨ।']], ['ਇਹ ਕੱਪੜੇ ਕਿੱਥੋਂ ਖਰੀਦੇ ਹਨ?', 'Where did you buy these clothes?', ['ਤੁਸੀਂ ਇਹ ਕੱਪੜੇ ਕਿੱਥੋਂ ਖਰੀਦੇ ਹਨ?', 'ਤੂੰ ਇਹ ਕੱਪੜੇ ਕਿੱਥੋਂ ਖਰੀਦੇ ਹਨ?']],
+    ['ਇਹ ਕੱਪੜੇ ਦੀ ਦੁਕਾਨ ਵਿਚੋਂ ਖਰੀਦੇ ਹਨ।', 'I bought them from the clothes shop.', ['ਮੈਂ ਇਹ ਕੱਪੜੇ ਦੀ ਦੁਕਾਨ ਵਿਚੋਂ ਖਰੀਦੇ ਹਨ।']],
     ['ਤੁਹਾਡਾ ਘਰ ਲਾਇਬਰੇਰੀ ਤੋਂ ਕਿੰਨੀ ਦੂਰ ਹੈ?', 'How far is your house from the library?'],
     ['ਸਾਡਾ ਘਰ ਲਾਇਬਰੇਰੀ ਤੋਂ ਬਹੁਤੀ ਦੂਰ ਨਹੀਂ।', 'Our house is not very far from the library.'],
     ['ਤੁਸੀਂ ਏਥੇ ਕਿੰਨੇ ਚਿਰ ਤੋਂ ਰਹਿੰਦੇ ਹੋ?', 'How long have you lived here?'], ['ਅਸੀਂ ਏਥੇ ਦੋ ਸਾਲ ਤੋਂ ਰਹਿੰਦੇ ਹਾਂ।', 'We have lived here for two years.'],
     ['ਤੇਰੇ ਮੇਜ਼ ਉੱਤੇ ਕੀ ਹੈ?', 'What is on your table?'], ['ਮੇਰੇ ਮੇਜ਼ ਉੱਤੇ ਕਿਤਾਬਾਂ ਤੇ ਕਾਪੀਆਂ ਹਨ।', 'There are books and notebooks on my table.'],
     ['ਇਹ ਕਿਤਾਬ ਉੱਪਰ ਕੀ ਹੈ?', 'What is this on top of the book?'], ['ਇਹ ਮੇਰਾ ਸੈਲੂਅਲਰ ਫੋਨ ਹੈ।', 'This is my cell phone.'],
-    ['ਸੈਲੂਅਲਰ ਫੋਨ ਮੇਜ਼ ਉੱਤੇ ਨਾ ਰੱਖੋ।', 'Don\'t put the cell phone on the table.'], ['ਅੱਛਾ ਜੀ, ਮੈਂ ਬਸਤੇ ਵਿਚ ਰੱਖਦੀ ਹਾਂ।', 'Okay, I\'ll put it in my bag.']
+    ['ਸੈਲੂਅਲਰ ਫੋਨ ਮੇਜ਼ ਉੱਤੇ ਨਾ ਰੱਖੋ।', 'Don\'t put the cell phone on the table.'], ['ਅੱਛਾ ਜੀ, ਮੈਂ ਬਸਤੇ ਵਿਚ ਰੱਖਦੀ ਹਾਂ।', 'Okay, I\'ll put it in the school bag.', ['ਅੱਛਾ ਜੀ, ਮੈਂ ਬਸਤੇ ਵਿਚ ਰੱਖਾਂਗੀ।']]
   ],
   families: [['ਨਾਲ', 'ਵਿਚ', 'ਤੋਂ', 'ਉੱਤੇ'], ['ਛੋਟਾ', 'ਛੋਟੇ', 'ਛੋਟੀ', 'ਛੋਟੀਆਂ'], ['ਨਵਾਂ', 'ਨਵੇਂ', 'ਨਵੀਂ', 'ਨਵੀਆਂ']]
 },
@@ -660,7 +674,7 @@ CHAPTERS.push(
   ],
   sentences: [
     ['ਤੂੰ ਇੱਧਰ ਬੈਠ ਤੇ ਤੁਸੀਂ ਸਾਰੇ ਉੱਧਰ ਬੈਠੋ।', 'You sit here, and all of you sit over there.'],
-    ['ਹੁਣ ਤੁਸੀਂ ਆਪਣੀਆਂ ਕਿਤਾਬਾਂ ਖੋਲ੍ਹੋ।', 'Now open your books.'], ['ਜੀ, ਕਿਹੜਾ ਪਾਠ?', 'Which lesson?'],
+    ['ਹੁਣ ਤੁਸੀਂ ਆਪਣੀਆਂ ਕਿਤਾਬਾਂ ਖੋਲ੍ਹੋ।', 'Now open your books.'], ['ਜੀ, ਕਿਹੜਾ ਪਾਠ?', 'Which lesson?', ['ਕਿਹੜਾ ਪਾਠ?']],
     ['ਪਾਠ ਬਾਰ੍ਹਾਂ ਖੋਲ੍ਹੋ ਤੇ ਪੜ੍ਹੋ।', 'Open lesson twelve and read.'],
     ['ਹੁਣ ਕਿਤਾਬਾਂ ਬੰਦ ਕਰੋ ਤੇ ਮੇਰੇ ਪ੍ਰਸ਼ਨਾਂ ਦੇ ਉੱਤਰ ਦਿਓ।', 'Now close your books and answer my questions.'],
     ['ਚੰਗਾ ਜੀ, ਪੁੱਛੋ।', 'Okay, ask.'], ['ਨਰੇਸ਼, ਤੂੰ ਏਥੇ ਆ।', 'Naresh, come here.'],
@@ -682,7 +696,7 @@ CHAPTERS.push(
   note: 'For things you do regularly: root + ਦਾ / ਦੇ / ਦੀ / ਦੀਆਂ + ਹਾਂ / ਹੈਂ / ਹੈ / ਹੋ / ਹਨ. The ending follows the speaker\'s gender: ਮੈਂ ਪੜ੍ਹਦਾ ਹਾਂ (man), ਮੈਂ ਪੜ੍ਹਦੀ ਹਾਂ (woman), ਤੁਸੀਂ ਪੜ੍ਹਦੇ ਹੋ (a group, or one man or woman politely), ਤੁਸੀਂ ਪੜ੍ਹਦੀਆਂ ਹੋ (group of women). Roots ending in a vowel add ਂ: ਖਾਂਦਾ, ਪੀਂਦਾ, ਜਾਂਦਾ, ਆਉਂਦਾ. After ਨਹੀਂ + verb the ਹਾਂ / ਹੈ is usually dropped: ਮੈਂ ਨਹੀਂ ਖਾਂਦੀ. "Can" = root + ਸਕਦਾ: ਬੋਲ ਸਕਦੀ ਹਾਂ.',
   vocab: [
     ['ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ', 'Sikh greeting', ''], ['ਨਮਸਤੇ', 'Hindu greeting', ''], ['ਅਸਲਾਮ ਅਲੇਕਮ', 'Muslim greeting', ''],
-    ['ਹਾਲ', 'condition, how you are', 'm'], ['ਸਿੱਖਣਾ', 'to learn', ''], ['ਸਕਣਾ', 'to be able to', ''], ['ਬੜੀ ਅੱਛੀ', 'very well', ''],
+    ['ਹਾਲ', 'condition, how you are', 'm'], ['ਸਿੱਖਣਾ', 'to learn', ''], ['ਸਕਣਾ', 'to be able to', ''], ['ਬੜੀ ਅੱਛੀ', 'very good, very well', ''],
     ['ਹਰ ਰੋਜ਼', 'every day', ''], ['ਰਹਿਣਾ', 'to live', ''], ['ਡਾਕਖਾਨਾ', 'post office', 'm'], ['ਦੁਪਹਿਰ ਦਾ ਖਾਣਾ', 'lunch', 'm'],
     ['ਖਾਣਾ', 'meal; to eat', 'm'], ['ਸਬਜ਼ੀ', 'vegetable dish', 'f'], ['ਗੋਭੀ', 'cauliflower', 'f'], ['ਪਰੌਂਠਾ', 'paratha', 'm'],
     ['ਭੁੱਖ', 'hunger', 'f'], ['ਸੁਣ ਕੇ', 'after hearing', ''], ['ਲੱਗਣਾ', 'to feel, to seem, to start', ''], ['ਸਵੇਰੇ', 'in the morning', ''],
@@ -690,11 +704,11 @@ CHAPTERS.push(
     ['ਪਸੰਦ', 'liked', ''], ['ਗਾਇਕ', 'singer', 'm'], ['ਸਮਾਜਿਕ ਵਿਗਿਆਨ', 'social science', 'm']
   ],
   sentences: [
-    ['ਤੁਹਾਡਾ ਕੀ ਹਾਲ ਹੈ?', 'How are you?'], ['ਠੀਕ ਹੈ ਜੀ। ਤੁਸੀਂ ਦੱਸੋ।', 'Fine. How about you?'], ['ਮੇਰਾ ਵੀ ਠੀਕ ਹੈ।', 'I am fine too.'],
+    ['ਤੁਹਾਡਾ ਕੀ ਹਾਲ ਹੈ?', 'How are you?', ['ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?']], ['ਠੀਕ ਹੈ ਜੀ। ਤੁਸੀਂ ਦੱਸੋ।', 'Fine. How about you?'], ['ਮੇਰਾ ਵੀ ਠੀਕ ਹੈ।', 'I am fine too.', ['ਮੈਂ ਵੀ ਠੀਕ ਹਾਂ।']],
     ['ਤੁਸੀਂ ਏਥੇ ਕੀ ਪੜ੍ਹਦੇ ਹੋ?', 'What do you study here?'], ['ਮੈਂ ਸਮਾਜਿਕ ਵਿਗਿਆਨ ਪੜ੍ਹਦੀ ਹਾਂ।', 'I study social science.'],
     ['ਤੁਸੀਂ ਹੋਰ ਕੀ ਪੜ੍ਹਦੇ ਹੋ?', 'What else do you study?'], ['ਮੈਂ ਪੰਜਾਬੀ ਪੜ੍ਹਦੀ ਹਾਂ।', 'I study Punjabi.'],
     ['ਤੁਸੀਂ ਤਾਂ ਬੜੀ ਅੱਛੀ ਪੰਜਾਬੀ ਬੋਲਦੇ ਹੋ।', 'You speak Punjabi very well.'], ['ਮੈਂ ਪੰਜਾਬੀ ਬੋਲ ਸਕਦੀ ਹਾਂ।', 'I can speak Punjabi.'],
-    ['ਹੁਣ ਮੈਂ ਪੜ੍ਹਨਾ ਤੇ ਲਿਖਣਾ ਸਿੱਖਦੀ ਹਾਂ।', 'Now I am learning to read and write.'],
+    ['ਹੁਣ ਮੈਂ ਪੜ੍ਹਨਾ ਤੇ ਲਿਖਣਾ ਸਿੱਖਦੀ ਹਾਂ।', 'Now I am learning to read and write.', ['ਹੁਣ ਮੈਂ ਪੜ੍ਹਨਾ ਤੇ ਲਿਖਣਾ ਸਿੱਖ ਰਹੀ ਹਾਂ।']],
     ['ਤੁਸੀਂ ਵੀ ਸਕਾਈਟ੍ਰੇਨ \'ਤੇ ਹੀ ਘਰ ਜਾਂਦੇ ਹੋ?', 'Do you also go home by SkyTrain?'], ['ਹਾਂ ਜੀ, ਪਰ ਹਰ ਰੋਜ਼ ਨਹੀਂ।', 'Yes, but not every day.'], ['ਤੁਸੀਂ ਕਿੱਥੇ ਰਹਿੰਦੇ ਹੋ?', 'Where do you live?'],
     ['ਮੈਂ ਸਰੀ ਵਿਚ ਰਹਿੰਦਾ ਹਾਂ।', 'I live in Surrey.'], ['ਮੈਂ ਬਰਨਬੀ ਵਿਚ ਰਹਿੰਦੀ ਹਾਂ।', 'I live in Burnaby.'],
     ['ਤੁਸੀਂ ਕੰਮ ਕਿੱਥੇ ਕਰਦੇ ਹੋ?', 'Where do you work?'], ['ਮੈਂ ਬੈਂਕ ਵਿਚ ਕੰਮ ਕਰਦੀ ਹਾਂ।', 'I work in a bank.'],
@@ -722,7 +736,7 @@ CHAPTERS.push(
   vocab: [
     ['ਹਵਾਈ ਜਹਾਜ਼', 'airplane', 'm'], ['ਹਵਾਈ ਅੱਡਾ', 'airport', 'm'], ['ਇਕੱਲਾ', 'alone (m)', ''], ['ਇਕੱਲੀ', 'alone (f)', ''],
     ['ਚਾਹ', 'tea', 'f'], ['ਵਕਤ', 'time', 'm'], ['ਵੇਲਾ', 'time', 'm'], ['ਇਸ ਵੇਲੇ', 'at this time', ''],
-    ['ਗੁਲਾਬ ਜਾਮਣ', 'gulab jamun (sweet)', 'f'], ['ਠੰਢਾ', 'cold (drink)', ''], ['ਰਾਹੀਂ', 'by, via', ''], ['ਪਹੁੰਚਣਾ', 'to arrive', ''],
+    ['ਗੁਲਾਬ ਜਾਮਣ', 'gulab jamun (sweet)', ''], ['ਠੰਢਾ', 'cold (drink)', ''], ['ਰਾਹੀਂ', 'by, via', ''], ['ਪਹੁੰਚਣਾ', 'to arrive', ''],
     ['ਛੋਲੇ', 'chickpeas', 'm'], ['ਏਨੀ', 'this much', ''], ['ਦੇਖਣਾ', 'to see, to watch', ''], ['ਚਾਚਾ', 'uncle (father\'s brother)', 'm']
   ],
   sentences: [
@@ -790,17 +804,17 @@ CHAPTERS.push(
     ['ਕੀ ਤੂੰ ਇਕੱਲਾ ਹੀ ਜਾਵੇਂਗਾ?', 'Will you go alone?'], ['ਨਹੀਂ, ਮੇਰੇ ਨਾਲ ਮੇਰੇ ਦੋਸਤ ਵੀ ਜਾਣਗੇ।', 'No, my friends will go with me too.'],
     ['ਤੂੰ ਅੱਜ ਸ਼ਾਮ ਨੂੰ ਕੀ ਕਰੇਂਗਾ?', 'What will you do this evening?'], ['ਮੈਂ ਤਾਂ ਅੱਜ ਘਰ ਹੀ ਰਹਾਂਗਾ।', 'I will just stay at home today.'],
     ['ਪਹਿਲਾਂ ਮੈਂ ਆਪਣਾ ਸਕੂਲ ਦਾ ਕੰਮ ਕਰਾਂਗਾ।', 'First I will do my school work.'],
-    ['ਫੇਰ ਥੋੜ੍ਹੀ ਦੇਰ ਵਾਸਤੇ ਕੰਪਿਊਟਰ ਉੱਪਰ ਗੇਮ ਖੇਡਾਂਗਾ।', 'Then I will play a game on the computer for a little while.'],
-    ['ਚੰਗਾ ਫੇਰ ਕੱਲ੍ਹ ਨੂੰ ਮਿਲਾਂਗੇ।', 'Okay then, we will meet tomorrow.'], ['ਹਾਂ, ਕੱਲ੍ਹ ਨੂੰ ਪੰਜਾਬੀ ਦੀ ਜਮਾਤ ਵਿਚ ਮਿਲਾਂਗੇ।', 'Yes, we will meet in Punjabi class tomorrow.'],
+    ['ਫੇਰ ਥੋੜ੍ਹੀ ਦੇਰ ਵਾਸਤੇ ਕੰਪਿਊਟਰ ਉੱਪਰ ਗੇਮ ਖੇਡਾਂਗਾ।', 'Then I will play a game on the computer for a little while.', ['ਫੇਰ ਮੈਂ ਥੋੜ੍ਹੀ ਦੇਰ ਵਾਸਤੇ ਕੰਪਿਊਟਰ ਉੱਪਰ ਗੇਮ ਖੇਡਾਂਗਾ।']],
+    ['ਚੰਗਾ ਫੇਰ ਕੱਲ੍ਹ ਨੂੰ ਮਿਲਾਂਗੇ।', 'Okay then, we will meet tomorrow.', ['ਚੰਗਾ ਫੇਰ ਅਸੀਂ ਕੱਲ੍ਹ ਨੂੰ ਮਿਲਾਂਗੇ।', 'ਚੰਗਾ ਫੇਰ ਆਪਾਂ ਕੱਲ੍ਹ ਨੂੰ ਮਿਲਾਂਗੇ।']], ['ਹਾਂ, ਕੱਲ੍ਹ ਨੂੰ ਪੰਜਾਬੀ ਦੀ ਜਮਾਤ ਵਿਚ ਮਿਲਾਂਗੇ।', 'Yes, we will meet in Punjabi class tomorrow.', ['ਹਾਂ, ਅਸੀਂ ਕੱਲ੍ਹ ਨੂੰ ਪੰਜਾਬੀ ਦੀ ਜਮਾਤ ਵਿਚ ਮਿਲਾਂਗੇ।', 'ਹਾਂ, ਆਪਾਂ ਕੱਲ੍ਹ ਨੂੰ ਪੰਜਾਬੀ ਦੀ ਜਮਾਤ ਵਿਚ ਮਿਲਾਂਗੇ।']],
     ['ਤੁਸੀਂ ਕੱਲ੍ਹ ਸਵੇਰੇ ਕਿੱਥੇ ਜਾਵੋਗੇ?', 'Where will you go tomorrow morning?'],
     ['ਅਸੀਂ ਕੱਲ੍ਹ ਸਵੇਰੇ ਵਿਆਹ \'ਤੇ ਜਾਵਾਂਗੇ।', 'We will go to a wedding tomorrow morning.'],
     ['ਕੀ ਤੇਰਾ ਭਰਾ ਵੀ ਤੇਰੇ ਨਾਲ ਜਾਵੇਗਾ?', 'Will your brother go with you too?'], ['ਹਾਂ, ਅਸੀਂ ਸਾਰਾ ਟੱਬਰ ਵਿਆਹ \'ਤੇ ਜਾਵਾਂਗੇ।', 'Yes, our whole family will go to the wedding.'],
-    ['ਕੀ ਸ਼ਾਮ ਨੂੰ ਪਾਰਟੀ \'ਤੇ ਵੀ ਜਾਵੋਗੇ?', 'Will you go to the party in the evening too?'], ['ਜ਼ਰੂਰ ਜਾਵਾਂਗੇ।', 'We will definitely go.'],
+    ['ਕੀ ਸ਼ਾਮ ਨੂੰ ਪਾਰਟੀ \'ਤੇ ਵੀ ਜਾਵੋਗੇ?', 'Will you go to the party in the evening too?'], ['ਜ਼ਰੂਰ ਜਾਵਾਂਗੇ।', 'We will definitely go.', ['ਅਸੀਂ ਜ਼ਰੂਰ ਜਾਵਾਂਗੇ।']],
     ['ਕੀ ਤੂੰ ਪਾਰਟੀ ਵਿਚ ਨੱਚੇਂਗਾ ਵੀ?', 'Will you dance at the party too?'], ['ਮੈਂ ਤਾਂ ਲਗਾਤਾਰ ਤਿੰਨ ਘੰਟੇ ਨੱਚਾਂਗਾ।', 'I will dance for three hours straight.'],
     ['ਪਾਰਟੀ ਕਿਹੜੇ ਹਾਲ ਵਿਚ ਹੋਵੇਗੀ?', 'Which hall will the party be in?'], ['ਤੁਸੀਂ ਤਾਂ ਫੇਰ ਖੂਬ ਆਨੰਦ ਮਾਣੋਗੇ।', 'Then you will have a lot of fun.'],
-    ['ਹਾਂ, ਅਸੀਂ ਖੂਬ ਆਨੰਦ ਮਾਣਾਂਗੇ।', 'Yes, we will have a lot of fun.'], ['ਸੋਮਵਾਰ ਨਹੀਂ, ਐਤਵਾਰ ਨੂੰ ਮਿਲਾਂਗੇ।', 'Not Monday, we will meet on Sunday.'],
+    ['ਹਾਂ, ਅਸੀਂ ਖੂਬ ਆਨੰਦ ਮਾਣਾਂਗੇ।', 'Yes, we will have a lot of fun.'], ['ਸੋਮਵਾਰ ਨਹੀਂ, ਐਤਵਾਰ ਨੂੰ ਮਿਲਾਂਗੇ।', 'Not Monday, we will meet on Sunday.', ['ਸੋਮਵਾਰ ਨਹੀਂ, ਅਸੀਂ ਐਤਵਾਰ ਨੂੰ ਮਿਲਾਂਗੇ।', 'ਸੋਮਵਾਰ ਨਹੀਂ, ਆਪਾਂ ਐਤਵਾਰ ਨੂੰ ਮਿਲਾਂਗੇ।']],
     ['ਤੈਨੂੰ ਯਾਦ ਨਹੀਂ?', 'Don\'t you remember?'], ['ਐਤਵਾਰ ਸ਼ਾਮ ਨੂੰ ਆਪਾਂ ਕਬੱਡੀ ਖੇਡਾਂਗੇ।', 'On Sunday evening we will play kabaddi.'],
-    ['ਮੈਨੂੰ ਯਾਦ ਹੀ ਨਹੀਂ ਸੀ।', 'I had completely forgotten.']
+    ['ਮੈਨੂੰ ਯਾਦ ਹੀ ਨਹੀਂ ਸੀ।', 'I did not remember at all.']
   ],
   families: [['ਜਾਵਾਂਗਾ', 'ਜਾਵਾਂਗੀ', 'ਜਾਵੇਂਗਾ', 'ਜਾਵੇਂਗੀ', 'ਜਾਵੇਗਾ', 'ਜਾਵੇਗੀ', 'ਜਾਵਾਂਗੇ', 'ਜਾਵਾਂਗੀਆਂ', 'ਜਾਵੋਗੇ', 'ਜਾਵੋਗੀਆਂ', 'ਜਾਣਗੇ', 'ਜਾਣਗੀਆਂ'],
     ['ਕਰਾਂਗਾ', 'ਕਰਾਂਗੀ', 'ਕਰੇਂਗਾ', 'ਕਰੇਂਗੀ', 'ਕਰੇਗਾ', 'ਕਰੇਗੀ', 'ਕਰਾਂਗੇ', 'ਕਰਾਂਗੀਆਂ', 'ਕਰੋਗੇ', 'ਕਰੋਗੀਆਂ', 'ਕਰਨਗੇ', 'ਕਰਨਗੀਆਂ'],
@@ -821,17 +835,17 @@ CHAPTERS.push(
   ],
   sentences: [
     ['ਵੀਰ ਜੀ, ਤੁਸੀਂ ਅੱਜ ਸਵੇਰੇ ਕਿੰਨੇ ਵਜੇ ਜਾਗੇ?', 'Brother, what time did you wake up this morning?'],
-    ['ਮੈਂ ਸਵੇਰੇ ਸਾਢੇ ਅੱਠ ਵਜੇ ਉੱਠਿਆ ਸਾਂ।', 'I got up at half past eight.'],
+    ['ਮੈਂ ਸਵੇਰੇ ਸਾਢੇ ਅੱਠ ਵਜੇ ਉੱਠਿਆ ਸਾਂ।', 'I got up at half past eight in the morning.'],
     ['ਕੀ ਤੁਸੀਂ ਰਾਤੀਂ ਦੇਰ ਨਾਲ ਘਰ ਆਏ ਸੀ?', 'Did you come home late last night?'], ['ਹਾਂ, ਰਾਤ ਮੈਂ ਕਾਫੀ ਲੇਟ ਘਰ ਆਇਆ ਸਾਂ।', 'Yes, I came home quite late last night.'],
-    ['ਤੁਸੀਂ ਕੱਲ੍ਹ ਕਿੱਥੇ ਗਏ ਸੀ?', 'Where did you go yesterday?'], ['ਮੈਂ ਆਪਣੇ ਕੁਝ ਦੋਸਤਾਂ ਨਾਲ ਫਿਲਮ ਦੇਖਣ ਗਿਆ ਸਾਂ।', 'I went to see a film with some friends.'],
-    ['ਡਾਕਟਰ ਸਾਹਿਬ, ਤੁਸੀਂ ਮਾਂਟਰੀਆਲ ਤੋਂ ਕਦੋਂ ਆਏ?', 'Doctor, when did you come from Montreal?'], ['ਕੱਲ੍ਹ ਰਾਤੀਂ ਆਇਆ ਸਾਂ।', 'I came last night.'],
-    ['ਮੈਂ ਦੋ ਦਿਨ ਪਹਿਲਾਂ ਆਇਆ ਸਾਂ।', 'I came two days ago.'], ['ਇੱਕ ਦਿਨ ਇੱਕ ਪੁਰਾਣੇ ਦੋਸਤ ਕੋਲ ਠਹਿਰਿਆ।', 'I stayed with an old friend for a day.'],
+    ['ਤੁਸੀਂ ਕੱਲ੍ਹ ਕਿੱਥੇ ਗਏ ਸੀ?', 'Where did you go yesterday?'], ['ਮੈਂ ਆਪਣੇ ਕੁਝ ਦੋਸਤਾਂ ਨਾਲ ਫਿਲਮ ਦੇਖਣ ਗਿਆ ਸਾਂ।', 'I went to see a film with some of my friends.'],
+    ['ਡਾਕਟਰ ਸਾਹਿਬ, ਤੁਸੀਂ ਮਾਂਟਰੀਆਲ ਤੋਂ ਕਦੋਂ ਆਏ?', 'Doctor, when did you come from Montreal?'], ['ਕੱਲ੍ਹ ਰਾਤੀਂ ਆਇਆ ਸਾਂ।', 'I came last night.', ['ਮੈਂ ਕੱਲ੍ਹ ਰਾਤੀਂ ਆਇਆ ਸਾਂ।']],
+    ['ਮੈਂ ਦੋ ਦਿਨ ਪਹਿਲਾਂ ਆਇਆ ਸਾਂ।', 'I came two days ago.'], ['ਇੱਕ ਦਿਨ ਇੱਕ ਪੁਰਾਣੇ ਦੋਸਤ ਕੋਲ ਠਹਿਰਿਆ।', 'I stayed with an old friend for a day.', ['ਮੈਂ ਇੱਕ ਦਿਨ ਇੱਕ ਪੁਰਾਣੇ ਦੋਸਤ ਕੋਲ ਠਹਿਰਿਆ।']],
     ['ਕੱਲ੍ਹ ਮੈਨੂੰ ਏਥੇ ਕਮਰਾ ਕਿਰਾਏ \'ਤੇ ਮਿਲ ਗਿਆ ਸੀ।', 'Yesterday I found a room for rent here.'],
-    ['ਹਾਂ ਜੀ, ਦੋ ਜਮਾਤਾਂ ਵਿਚ ਗਿਆ ਸਾਂ।', 'Yes, I went to two classes.'],
+    ['ਹਾਂ ਜੀ, ਦੋ ਜਮਾਤਾਂ ਵਿਚ ਗਿਆ ਸਾਂ।', 'Yes, I went to two classes.', ['ਹਾਂ ਜੀ, ਮੈਂ ਦੋ ਜਮਾਤਾਂ ਵਿਚ ਗਿਆ ਸਾਂ।']],
     ['ਤੁਸੀਂ ਗਰਮੀਆਂ ਦੀਆਂ ਛੁੱਟੀਆਂ ਵਿਚ ਹੋਰ ਕਿੱਥੇ ਗਏ ਸੋ?', 'Where else did you go in the summer holidays?'],
     ['ਗਰਮੀਆਂ ਵਿਚ ਮੈਂ ਭਾਰਤ ਗਿਆ ਸਾਂ।', 'In the summer I went to India.'], ['ਮੈਂ ਦਿੱਲੀ ਤੇ ਪੰਜਾਬ ਗਿਆ ਸਾਂ।', 'I went to Delhi and Punjab.'],
     ['ਪੰਜਾਬ ਵਿਚ ਤੂੰ ਕੀ ਦੇਖਿਆ?', 'What did you see in Punjab?'],
-    ['ਮੈਂ ਪੰਜਾਬ ਦੇ ਸ਼ਹਿਰ ਲੁਧਿਆਣਾ, ਜਲੰਧਰ ਅਤੇ ਅੰਮ੍ਰਿਤਸਰ ਦੇਖੇ।', 'I saw the Punjabi cities of Ludhiana, Jalandhar and Amritsar.'],
+    ['ਮੈਂ ਪੰਜਾਬ ਦੇ ਸ਼ਹਿਰ ਲੁਧਿਆਣਾ, ਜਲੰਧਰ ਅਤੇ ਅੰਮ੍ਰਿਤਸਰ ਦੇਖੇ।', 'I saw Punjab\'s cities Ludhiana, Jalandhar and Amritsar.'],
     ['ਕੀ ਤੂੰ ਚੰਡੀਗੜ੍ਹ ਵੀ ਦੇਖਿਆ?', 'Did you see Chandigarh too?'],
     ['ਤੂੰ ਲਾਇਬਰੇਰੀ ਤੋਂ ਕਦੋਂ ਵਾਪਸ ਆਇਆਂ?', 'When did you come back from the library?'], ['ਪਿਤਾ ਜੀ, ਮੈਂ ਦੋ ਵਜੇ ਆਇਆ ਹਾਂ।', 'Father, I came at two o\'clock.'],
     ['ਤੂੰ ਦੁਪਹਿਰ ਦਾ ਖਾਣਾ ਕਦੋਂ ਖਾਧਾ ਹੈ?', 'When did you eat lunch?'], ['ਮੈਂ ਦੁਪਹਿਰ ਦਾ ਖਾਣਾ ਹੁਣੇ ਖਾਧਾ ਹੈ।', 'I have just eaten lunch.'],
@@ -886,7 +900,7 @@ function indexChapters() {
     c.vocab = nf(c.vocab); c.sentences = nf(c.sentences); c.families = nf(c.families || []); c.pa = nf(c.pa); c.note = nf(c.note);
     CH[c.n] = c;
     c.words = c.vocab.map(([pa, en, g], i) => ({ id: c.n + ':' + i, ch: c.n, pa, en, g }));
-    c.sents = c.sentences.map(([pa, en], i) => ({ id: c.n + ':s' + i, ch: c.n, pa, en }));
+    c.sents = c.sentences.map(([pa, en, also], i) => ({ id: c.n + ':s' + i, ch: c.n, pa, en, also: also || [] }));
   }
 }
 
@@ -1144,8 +1158,13 @@ const addAlt = (...ws) => { ws = ws.map((w) => w.normalize('NFC')); for (const a
   ['ਕਨੇਡੀਅਨ', 'ਕੈਨੇਡੀਅਨ'], ['ਲਾਇਬਰੇਰੀ', 'ਲਾਇਬ੍ਰੇਰੀ'], ['ਟਰਾਂਟੋ', 'ਟੋਰਾਂਟੋ'], ['ਪ੍ਰਸ਼ਨ', 'ਸਵਾਲ'], ['ਪ੍ਰਸ਼ਨਾਂ', 'ਸਵਾਲਾਂ'], ['ਉੱਤਰ', 'ਜਵਾਬ'],
   ['ਸ਼ੁੱਕਰਵਾਰ', 'ਸ਼ੁਕਰਵਾਰ'], ['ਸੈਲੂਅਲਰ', 'ਸੈਲੂਲਰ'], ['ਵਿਚ', 'ਵਿੱਚ'], ['ਵਿਚੋਂ', 'ਵਿੱਚੋਂ'], ['ਭਰਾ', 'ਵੀਰ'], ['ਮਾਤਾ', 'ਮਾਂ'], ['ਪਿਤਾ', 'ਪਿਓ'], ['ਸ੍ਰੀ', 'ਸ਼੍ਰੀ'], ['ਸ੍ਰੀਮਤੀ', 'ਸ਼੍ਰੀਮਤੀ'],
   ['ਦਿਓ', 'ਦੇਵੋ'], ['ਬਾਰੀ', 'ਖਿੜਕੀ'], ['ਬਾਰੀਆਂ', 'ਖਿੜਕੀਆਂ'], ['ਬੂਹਾ', 'ਦਰਵਾਜ਼ਾ'], ['ਬੀਮਾਰ', 'ਬਿਮਾਰ'], ['ਵਾਪਸ', 'ਵਾਪਿਸ'], ['ਸੁਆਦ', 'ਸਵਾਦ'],
-  ['ਲੰਮਾ', 'ਲੰਬਾ'], ['ਲੰਮੀ', 'ਲੰਬੀ'], ['ਡਰਾਈਵਰ', 'ਡਰਾਇਵਰ'], ['ਵਕਤ', 'ਸਮਾਂ'], ['ਵੇਲਾ', 'ਸਮਾਂ']
+  ['ਲੰਮਾ', 'ਲੰਬਾ'], ['ਲੰਮੀ', 'ਲੰਬੀ'], ['ਡਰਾਈਵਰ', 'ਡਰਾਇਵਰ'], ['ਵਕਤ', 'ਸਮਾਂ'], ['ਵੇਲਾ', 'ਸਮਾਂ'],
+  ['ਆਦਮੀ', 'ਬੰਦਾ'], ['ਟੱਬਰ', 'ਪਰਿਵਾਰ'], ['ਬਾਜ਼ਾਰ', 'ਬਜ਼ਾਰ'], ['ਰੁੱਖ', 'ਦਰਖ਼ਤ', 'ਦਰੱਖਤ'], ['ਕੰਧ', 'ਦੀਵਾਰ'], ['ਪੱਗ', 'ਪਗੜੀ'], ['ਪੱਗਾਂ', 'ਪਗੜੀਆਂ'], ['ਭਾਰਤ', 'ਇੰਡੀਆ'], ['ਦੋਸਤ', 'ਮਿੱਤਰ'],
+  ['ਦੇਖਣਾ', 'ਵੇਖਣਾ'], ['ਦੇਖਣ', 'ਵੇਖਣ'], ['ਦੇਖ', 'ਵੇਖ'], ['ਦੇਖਿਆ', 'ਵੇਖਿਆ'], ['ਦੇਖੇ', 'ਵੇਖੇ']
 ].forEach((g) => addAlt(...g));
+
+// Right for the word on its own, but not in every sentence.
+const ALT_WORD = { 'ਸਭ': ['ਸਾਰੇ'], 'ਸਾਰੇ': ['ਸਭ'], 'ਗੀਤ': ['ਗਾਣਾ'] };
 
 // Masculine ↔ feminine forms, used when the speaker or listener (ਮੈਂ, ਤੂੰ, ਅਸੀਂ, ਤੁਸੀਂ) could be either.
 const GSWAP = {};
@@ -1193,7 +1212,7 @@ function altKinds(toks, en = '') {
   const simplePast = simplePastEn(en);
   // A command with nobody named: ਕਰ and ਕਰੋ are both right.
   const cmd = CH[16] && !honoured && !has('ਦਿਓ') && !toks.some((t) => /^(ਤੂੰ|ਤੁਸੀਂ|ਸਾਰੇ|ਤੁਹਾਡ.*|ਤੇਰ.*)$/.test(t)) && !/\b(you|i|we|he|she|they)\b/i.test(en.replace(/with you/i, ''));
-  const command = CH[16] ? CH[16].families.filter((f) => toks.includes(f[0]) || toks.includes(f[1])) : [];
+  const command = CH[16] ? CH[16].families.filter((f) => (INFINITIVE[f[0]] || INFINITIVE[f[1]]) && (toks.includes(f[0]) || toks.includes(f[1]))) : [];
   return toks.map((t, i) => {
     const s = {}; const add = (w, k = 'same') => { if (w !== t && !(w in s)) s[w] = k; };
     (ALT[t] || []).forEach((w) => { if (!(t === 'ਤੇ' && w === 'ਅਤੇ' && !/\band\b/i.test(en))) add(w); });
@@ -1219,6 +1238,7 @@ function altKinds(toks, en = '') {
     }
     if (t === 'ਵਿਚ' && toks[i - 1] === 'ਕਾਰ' && /by car/.test(en)) { add('ਉੱਤੇ', 'loose'); add('ਤੇ', 'loose'); add('ਰਾਹੀਂ', 'loose'); }
     if (t === 'ਸਾਰੇ' && toks[i + 1] === 'ਕੌਣ') add('ਸਾਰੀਆਂ');
+    if (t === 'ਵਿਚ') add('ਅੰਦਰ', 'avoid'); if (t === 'ਚਿਰ') add('ਸਾਲ', 'avoid');   // ਕਿੰਨੇ ਸਾਲ ਤੋਂ makes sense too
     const noun = (w) => ['ਵਿਦਿਆਰਥੀ', 'ਅਧਿਆਪਕ'].includes(w);
     if (gender && t === 'ਵਿਦਿਆਰਥੀ' && has('ਅਸੀਂ')) add('ਵਿਦਿਆਰਥਣਾਂ', 'gender');
     else if (gender && ['ਦਾ', 'ਦੇ'].includes(t) && noun(toks[i + 1])) add(has('ਅਸੀਂ') ? 'ਦੀਆਂ' : 'ਦੀ', 'gender');   // ਪੰਜਾਬੀ ਦਾ ਵਿਦਿਆਰਥੀ / ਦੀ ਵਿਦਿਆਰਥਣ
@@ -1287,7 +1307,7 @@ function sameMeaning(a, b) {
 }
 const allWords = () => Object.values(CH).flatMap((c) => c.words);
 // Every Punjabi answer accepted for a vocab word's English prompt.
-function wordAnswers(w) { return uniq([w.pa, ...(['ਸਾਂ', 'ਸੈਂ', 'ਸੋ'].includes(w.pa) ? ['ਸੀ'] : []), ...(ALT[w.pa] || []), ...allWords().filter((x) => sameMeaning(w, x)).map((x) => x.pa)]); }
+function wordAnswers(w) { return uniq([w.pa, ...(['ਸਾਂ', 'ਸੈਂ', 'ਸੋ'].includes(w.pa) ? ['ਸੀ'] : []), ...(ALT[w.pa] || []), ...(ALT_WORD[w.pa] || []), ...allWords().filter((x) => sameMeaning(w, x)).map((x) => x.pa)]); }
 // Every Punjabi answer accepted for a sentence's English prompt: itself and any sentence with the same English.
 // The prompt says which "you" (informal or polite) and things like "(female)", so those must agree.
 const YOU_INF = /^(ਤੂੰ|ਤੈਨੂੰ|ਤੇਰ(ਾ|ੇ|ੀ|ੀਆਂ))$/, YOU_POL = /^(ਤੁਸੀਂ|ਤੁਹਾਨੂੰ|ਤੁਹਾਡ(ਾ|ੇ|ੀ|ੀਆਂ))$/;
@@ -1295,7 +1315,7 @@ const youKind = (s) => { const t = tokens(s.pa); return t.some((x) => YOU_INF.te
 const aside = (s) => ((s.en.match(/\((.*?)\)/) || [])[1] || '').replace(/^(polite|informal).*$/, '');
 function sentAnswers(s) {
   const k = normEn(s.en), y = youKind(s), b = aside(s);
-  return uniq([s.pa, ...Object.values(CH).flatMap((c) => c.sents).filter((x) => normEn(x.en) === k && !(y && youKind(x) && youKind(x) !== y) && (!b || aside(x) === b)).map((x) => x.pa)]);
+  return uniq([s.pa, ...Object.values(CH).flatMap((c) => c.sents).filter((x) => normEn(x.en) === k && !(y && youKind(x) && youKind(x) !== y) && (!b || aside(x) === b)).flatMap((x) => [x.pa, ...x.also])]);
 }
 
 // One spelling for forms written several ways: ਇਸਦਾ / ਇਹਦਾ / ਇਸ ਦਾ, ਉਹਨਾਂ / ਉਨ੍ਹਾਂ, ਜਨਮਦਿਨ / ਜਨਮ ਦਿਨ.
@@ -1315,6 +1335,13 @@ function sentForms(ans, en) {
   if (base.includes('ਮੈਂ') && base[base.length - 2] === 'ਨਹੀਂ' && /ਦ(ਾ|ੀ)$/.test(base[base.length - 1])) also((t) => [...t, 'ਹਾਂ']);
   if (base.some((x, i) => ['ਕੱਲ੍ਹ', 'ਪਰਸੋਂ'].includes(x) && base[i + 1] === 'ਨੂੰ')) also((t) => t.filter((x, i) => !(x === 'ਨੂੰ' && ['ਕੱਲ੍ਹ', 'ਪਰਸੋਂ'].includes(t[i - 1]))));
   if (YESNO.test(en)) also((t) => t[0] === 'ਕੀ' ? t.slice(1) : t.includes('ਕੀ') ? null : ['ਕੀ', ...t]);
+  // Yes and no with or without ਜੀ
+  if (/^(yes|no|okay)\b/i.test(en)) also((t) => t[1] === 'ਜੀ' ? [t[0], ...t.slice(2)] : ['ਹਾਂ', 'ਨਹੀਂ'].includes(t[0]) ? [t[0], 'ਜੀ', ...t.slice(1)] : null);
+  // ਤਾਂ and ਹੀ only add stress. They may be left out where the English doesn't show it ("right there", "only").
+  if (base.includes('ਤਾਂ')) also((t) => t.filter((x) => x !== 'ਤਾਂ'));
+  if (base.includes('ਹੀ') && !/\b(right|just|only|even|at all)\b/i.test(en)) also((t) => t.filter((x) => x !== 'ਹੀ'));
+  // "Come here": a command may leave out ਤੂੰ or ਤੁਸੀਂ
+  if (!/\byou\b|\?/i.test(en) && base.some((x) => x === 'ਤੂੰ' || x === 'ਤੁਸੀਂ')) also((t) => t.filter((x) => x !== 'ਤੂੰ' && x !== 'ਤੁਸੀਂ'));
   if (base.includes('ਚਿਰ')) also((t) => { const i = t.indexOf('ਚਿਰ'); return [...t.slice(0, i - 1), 'ਕਿੰਨੀ', 'ਦੇਰ', ...t.slice(i + 1)]; });
   return forms;
 }
@@ -1489,7 +1516,7 @@ const ASK = {
   17: [3, 5, 10, 12, 15, 18, 21, 23, 25], 18: [1, 5, 7, 9, 11, 13, 18, 21], 19: [0, 2, 7, 9, 12, 14], 20: [0, 2, 4, 10, 12, 14, 16], 21: [0, 2, 4, 6, 12, 15, 18, 20], 22: [17, 20, 23]
 };
 const askPairs = (n) => (ASK[n] || []).map((x) => Array.isArray(x) ? x : [x, x + 1]).map(([q, a]) => [CH[n].sents[q], CH[n].sents[a]]);
-const enKey = (e) => enNeutral(e.replace(/\(.*?\)/g, ' ')).replace(/\b(this|that|it)\b/g, 'D').replace(/\b(these|those|they)\b/g, 'DP');
+const enKey = (e) => enNeutral(e.replace(/\(.*?\)/g, ' ')).replace(/\b(this|that|it|P3)\b/g, 'D').replace(/\b(these|those|they)\b/g, 'DP');
 function askQ(s, a) {
   // "Yes" and "no" with or without ਜੀ, or left out
   const lead = a.pa.match(/^(ਹਾਂ|ਨਹੀਂ)( ਜੀ)?, */), rest = lead && a.pa.slice(lead[0].length);
@@ -1757,6 +1784,8 @@ function buildSession(chapters, games, len) {
   }
   return qs;
 }
+// Flashcards and Match pairs show answers as you go, so a practice test leaves them out.
+const testGames = (games) => games.filter((g) => g !== 'flash' && g !== 'match');
 // A mock test goes round the chapters evenly and mixes every kind of written question.
 const MOCK_GAMES = ['write', 'blank', 'translate', 'neg', 'ask', 'unscramble'];
 function buildMock(chapters, len) {
@@ -1908,7 +1937,7 @@ function viewChapter(n) {
   else body = `<a class="card row gap12" href="#/review/${n}"><span class="grow"><b>Flashcards</b><br><span class="muted sm">${due - sdue} due · ${fresh} not yet learned</span></span>${icon('next', 18)}</a>
       <a class="card row gap12" href="#/review/${n}/s"><span class="grow"><b>Sentence reviews</b><br><span class="muted sm">${sdue} due · ${newSentCards([n], 999).length} not yet learned</span></span>${icon('next', 18)}</a>` +
     GAME_KEYS.filter((g) => g !== 'flash' && hasGame(g, n)).map((g) => `<button class="card row gap12 full" data-g="${g}"><span class="grow left"><b>${GAMES[g].name}</b><br><span class="muted sm">${GAMES[g].desc}</span></span>${icon('next', 18)}</button>`).join('') +
-    `<button class="btn mt" id="mix">Mixed practice · 20 questions</button>`;
+    `<button class="btn mt" id="mix">Mixed practice · 20 questions</button><button class="btn ghost" id="ptest">Practice test · answers at the end</button>`;
   page(`<a class="back" href="#/chapters">${icon('back', 18)}Chapters</a>
     <header class="row gap14"><span class="badge teal lg">${n}</span><div><h1 class="h2">${esc(c.en)}</h1>${pa(c.pa)}<div class="muted sm">${knownLabel(mastery(n))} · ${c.words.length} words · ${c.sents.length} sentences</div></div></header>
     <div class="seg" role="tablist">${tabs}</div><div class="list">${body}</div>`, 'chapters');
@@ -1917,6 +1946,7 @@ function viewChapter(n) {
   on(app(), '.sent', 'click', (el) => { el.classList.toggle('open'); el.setAttribute('aria-expanded', el.classList.contains('open')); });
   on(app(), '[data-g]', 'click', (el) => startSession([n], [el.dataset.g], S.setup.mode, 10, c.en, '#/ch/' + n));
   on(app(), '#mix', 'click', () => startSession([n], S.setup.games, S.setup.mode, 20, c.en, '#/ch/' + n));
+  on(app(), '#ptest', 'click', () => { const g = testGames(S.setup.games); startSession([n], g.length ? g : MOCK_GAMES, S.setup.mode, 20, 'Practice test · ' + c.en, '#/ch/' + n, { test: true }); });
 }
 
 // ---------- Practice setup ----------
@@ -1934,6 +1964,7 @@ function viewSetup(setId) {
     
     return;
   }
+  const games = su.test ? testGames(su.games) : su.games;
   const words = chs.reduce((a, n) => a + CH[n].words.length, 0), sents = chs.reduce((a, n) => a + CH[n].sents.length, 0);
   page(`
     <header class="row between"><div><h1>${set ? esc(set.name) : 'New practice'}</h1><p class="muted">${set ? 'Saved practice set' : 'Chapters you picked'}</p></div>
@@ -1941,19 +1972,22 @@ function viewSetup(setId) {
     <section><div class="row between base"><h2>Chapters</h2><a class="link" href="#/chapters" id="edit">Edit</a></div>
       <div class="chips">${chs.map((n) => `<span class="chip"><span class="badge amber sm">${n}</span>${esc(CH[n].en)}</span>`).join('')}</div>
       <p class="muted sm">${words} words · ${sents} sentences</p></section>
-    <section><div class="row between base"><h2>Games to mix in</h2><span class="muted sm">${su.games.length} chosen</span></div>
-      <div class="grid2">${GAME_KEYS.map((g) => `<button class="opt ${su.games.includes(g) ? 'on' : ''}" data-g="${g}" aria-pressed="${su.games.includes(g)}"><span class="dot"></span>${GAMES[g].name}</button>`).join('')}</div></section>
+    <section><div class="row between base"><h2>Games to mix in</h2><span class="muted sm">${games.length} chosen</span></div>
+      <div class="grid2">${GAME_KEYS.map((g) => `<button class="opt ${games.includes(g) ? 'on' : ''}" data-g="${g}" aria-pressed="${games.includes(g)}" ${su.test && !testGames([g]).length ? 'disabled' : ''}><span class="dot"></span>${GAMES[g].name}</button>`).join('')}</div></section>
     <section><h2>How you answer</h2><div class="seg" role="radiogroup" aria-label="Answer mode">${Object.entries(MODES).map(([k, v]) => `<button role="radio" aria-checked="${su.mode === k}" data-m="${k}">${v}</button>`).join('')}</div>
       <p class="muted sm">${{ tap: 'Pick from choices. Quickest; good for new chapters.', type: 'Type Gurmukhi on the iPhone\'s Punjabi keyboard. Every letter and vowel sign is checked.', paper: 'Write the answer on paper, reveal it, and mark yourself. Closest to the written exam.' }[su.mode]}</p></section>
+    <section><h2>When you see the answers</h2>${segment('when', [['each', 'After each one'], ['end', 'At the end']], su.test ? 'end' : 'each', 'When you see the answers')}
+      <p class="muted sm">${su.test ? 'Practice test: nothing is marked until you finish. Then you see your score and all the answers. Flashcards and Match pairs are left out because they show answers as you go.' : 'Each answer is marked as soon as you give it.'}</p></section>
     <section><h2>Length</h2><div class="seg" role="radiogroup" aria-label="Number of questions">${[10, 20, 30].map((k) => `<button role="radio" aria-checked="${su.len === k}" data-l="${k}">${k} questions</button>`).join('')}</div></section>
-    <button class="btn" id="start" ${su.games.length ? '' : 'disabled'}>Start · ${su.len} questions</button>
+    <button class="btn" id="start" ${games.length ? '' : 'disabled'}>${su.test ? 'Start test' : 'Start'} · ${su.len} questions</button>
     ${set ? '<button class="link btnlink danger center" id="del">Delete this set</button>' : '<button class="link btnlink center" id="saveset">Save these chapters as a set</button>'}`, 'setup');
   const re = () => viewSetup(setId);
   on(app(), '[data-g]', 'click', (el) => { const g = el.dataset.g; su.games = su.games.includes(g) ? su.games.filter((x) => x !== g) : [...su.games, g]; save(); re(); });
   on(app(), '[data-m]', 'click', (el) => { su.mode = el.dataset.m; save(); re(); });
+  on(app(), '[data-when]', 'click', (el) => { su.test = el.dataset.when === 'end'; save(); re(); });
   on(app(), '[data-l]', 'click', (el) => { su.len = +el.dataset.l; save(); re(); });
   on(app(), '#edit', 'click', (el, e) => { if (set) { S.sel = [...set.chapters]; save(); } });
-  on(app(), '#start', 'click', () => startSession(chs, su.games, su.mode, su.len, set ? set.name : 'Practice', set ? '#/setup/set/' + set.id : '#/setup'));
+  on(app(), '#start', 'click', () => startSession(chs, games, su.mode, su.len, su.test ? 'Practice test' + (set ? ' · ' + set.name : '') : set ? set.name : 'Practice', set ? '#/setup/set/' + set.id : '#/setup', { test: su.test }));
   on(app(), '#rename', 'click', () => askName('Rename set', set.name, (v) => { set.name = v; save(); re(); }));
   on(app(), '#del', 'click', () => { if (confirm('Delete the set "' + set.name + '"? Your progress is kept.')) { S.sets = S.sets.filter((s) => s !== set); save(); go('#/'); } });
   on(app(), '#saveset', 'click', () => askName('Name this practice set', '', (name) => { const s = { id: 's' + Date.now(), name, chapters: [...chs] }; S.sets.push(s); save(); go('#/setup/set/' + s.id); }));
@@ -2388,6 +2422,76 @@ function closePad() {
   if (!PAD) return;
   PAD.inp.readOnly = false; if (PAD.ro) PAD.ro.disconnect(); PAD.el.remove(); PAD = null; document.body.classList.remove('pad-open');
 }
+/* Gerald, from the Pet app (Sources/Pet/Gerald.swift): same shapes and colours, as a small moving picture.
+   mood: happy (smiling eyes), love (heart eye), kind (open eye, gentle nod) */
+const gerald=mood=>{const I='#33261c',CR='#fff8ec',OR='#f39a2b',BR='#a97b3f';
+ const s=(d,f,w=20)=>`<path d="${d}" fill="${f}" stroke="${I}" stroke-width="${w}"/>`,l=(d,w=17,c=I)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+ const foot=(x,y,k,f)=>`<g transform="translate(${x} ${y}) scale(${k}) translate(-38 0)">${s('M-20 8C4 -20 66 -26 112 -18L184 34C166 30 150 34 140 42L158 92C136 78 112 76 96 84L74 92C72 70 40 44 6 30C-6 26 -16 18 -20 8Z',f,15)}${l('M34 8L132 40M30 18L84 72',8,'#b86b1a')}</g>`;
+ const leg=(d,x,y,k,f)=>l(d,52)+l(d,34,f)+foot(x,y,k,f);
+ let hatch='';for(let v=300;v<=900;v+=46)hatch+=`M${v} 130L${v+90} 260M${v+90} 130L${v} 260`;
+ const eye={happy:l('M597 321Q630 279 663 321'),love:s('M630 362C580 320 584 276 610 280C622 282 628 292 630 302C632 292 638 282 650 280C676 276 680 320 630 362Z','#e63866',9),
+  kind:`<circle cx="630" cy="322" r="41" fill="#fff" stroke="${I}" stroke-width="15"/><circle cx="643" cy="323" r="24"/><circle cx="652" cy="313" r="8" fill="#fff"/><circle cx="636" cy="334" r="4" fill="#fff"/>`}[mood];
+ return`<svg class="gerald ${mood}" viewBox="180 60 930 1290" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="640" cy="1290" rx="390" ry="38" fill="#0003"/><g class="g-all">
+ ${leg('M554 1100Q520 1145 538 1186',538,1186,.94,'#de8721')}${leg('M689 1082Q645 1142 660 1202',660,1202,1.08,OR)}
+ ${s('M356 872C300 858 250 884 222 926C274 934 318 960 346 1004Z',CR,18)}${s('M428 268C352 340 314 470 334 620C344 700 320 830 325 960C330 1040 360 1092 440 1110C560 1136 722 1112 802 1060C872 1010 896 860 880 760C870 690 846 650 815 590C806 560 804 540 800 525C812 505 790 450 772 372C752 330 728 296 700 270C652 204 492 198 428 268Z',CR)}
+ ${l('M485 272C486 340 530 420 610 462C680 498 750 512 800 525')}<g class="g-wing">${s('M490 620C482 700 410 800 404 896C404 916 410 930 420 935C500 880 640 720 665 600',CR,18)}${l('M572 656C562 692 542 738 526 772',16)}</g>
+ ${eye}<ellipse cx="652" cy="418" rx="42" ry="20" fill="#ff8094" opacity="${mood=='kind'?.35:.6}"/>${s('M728 438C740 410 770 394 810 398C860 402 926 416 936 444C940 472 900 490 846 490C796 490 744 480 730 462C726 454 726 446 728 438Z',OR,18)}${l('M760 444C810 452 870 450 920 438',11)}
+ <g class="g-cap">${s('M444 236C474 190 560 150 622 166C680 176 728 214 746 244Z','#b98f5e',18)}<clipPath id="g-tweed"><path d="M444 236C474 190 560 150 622 166C680 176 728 214 746 244Z"/></clipPath><g clip-path="url(#g-tweed)">${l(hatch,8,'#6b4a2c')}</g>${s('M368 246C440 220 640 228 786 266C700 284 440 278 368 246Z','#6b4a2c',15)}</g>
+ <g class="g-arm">${l('M988 558L1000 482',30,BR)}${s('M815 590C860 594 930 582 978 556C990 590 950 628 846 652',CR,18)}<circle cx="1000" cy="412" r="72" fill="#cfe9f7" stroke="${BR}" stroke-width="24"/><circle cx="968" cy="376" r="12" fill="#fff"/></g>
+ <g transform="translate(0 -46)">${l('M385 1030C382 955 480 915 528 1002',26,'#5e3b1f')}${s('M534 948L636 926L630 962L556 986Z','#fff',12)}${s('M218 1086L630 985L642 1192L276 1330Z','#8a5a33')}${s('M424 1042L470 1032L474 1068L428 1078Z','#e6c068',10)}</g></g></svg>`};
+// ---------- Gerald's encouragement: a short Punjabi note under the last button ----------
+// The drawing is in gerald.js, copied unchanged from study-apps/engine. He never speaks during a test.
+'use strict';
+
+// [Punjabi, English]. No line says whether the learner is a man or a woman.
+const CHEER = {
+  hard: [['ਵਾਹ ਜੀ ਵਾਹ! ਇਹ ਔਖਾ ਸੀ।', 'Wow! That was a hard one.'], ['ਮਾਮਲਾ ਹੱਲ!', 'Case solved!'], ['ਤੁਹਾਨੂੰ ਮੇਰਾ ਸਲਾਮ!', 'I salute you!'], ['ਮਿਹਨਤ ਰੰਗ ਲਿਆਈ!', 'Your hard work paid off!'], ['ਕਮਾਲ ਦਾ ਉੱਤਰ!', 'An amazing answer!']],
+  right: [['ਬਿਲਕੁਲ ਠੀਕ!', 'Exactly right!'], ['ਬਹੁਤ ਖ਼ੂਬ!', 'Excellent!'], ['ਵਾਹ! ਬਹੁਤ ਸੋਹਣਾ ਉੱਤਰ।', 'Wow! A lovely answer.'], ['ਇਹ ਲਓ, ਤੁਹਾਡੇ ਲਈ ਰੋਟੀ!', 'Here, a roti for you!'], ['ਚੱਕ ਦੇ ਫੱਟੇ!', 'Go for it!'], ['ਇਸੇ ਤਰ੍ਹਾਂ ਅੱਗੇ ਵਧੋ!', 'Keep going just like this!']],
+  miss: [['ਕੋਈ ਗੱਲ ਨਹੀਂ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', 'No problem. Try again.'], ['ਹੌਲੀ ਹੌਲੀ ਸਭ ਆ ਜਾਵੇਗਾ।', 'Little by little, it will all come.'], ['ਹਿੰਮਤ ਨਾ ਹਾਰੋ!', 'Don’t lose heart!'], ['ਮੈਂ ਤੁਹਾਡੇ ਨਾਲ ਹਾਂ।', 'I’m with you.'], ['ਅਸੀਂ ਗ਼ਲਤੀਆਂ ਤੋਂ ਹੀ ਸਿੱਖਦੇ ਹਾਂ।', 'Mistakes are how we learn.'], ['ਅਗਲੀ ਵਾਰ ਜ਼ਰੂਰ ਆਵੇਗਾ।', 'It will come next time for sure.']],
+  // End of a session or test: 90% and up, 70% and up, below
+  top: [['ਵਾਹ ਜੀ ਵਾਹ! ਮੈਨੂੰ ਤੁਹਾਡੇ ਉੱਤੇ ਮਾਣ ਹੈ।', 'Wow! I’m proud of you.']],
+  good: [['ਬਹੁਤ ਚੰਗਾ ਕੰਮ! ਥੋੜ੍ਹਾ ਹੋਰ ਅਭਿਆਸ ਕਰੋ।', 'Very good work! Practise a little more.']],
+  low: [['ਹਿੰਮਤ ਨਾ ਹਾਰੋ! ਅੱਜ ਦੀ ਮਿਹਨਤ ਕੱਲ੍ਹ ਕੰਮ ਆਵੇਗੀ।', 'Don’t lose heart! Today’s hard work will help tomorrow.']]
+};
+const CHEER_SHARE = 1 / 4, CHEER_MS = 8000;   // hard questions always get a note, the others one time in four
+const told = [];
+let cheerT = 0, cheerSeen = null;
+
+const geraldHtml = (mood, [p, e]) => `<div class="by-g">${gerald(mood)}<span class="say"><span class="pa" lang="pa">${esc(p)}</span><span class="xs">${esc(e)}</span></span></div>`;
+const geraldEnd = (pct) => `<div class="g-end">${geraldHtml(pct >= 90 ? 'love' : pct >= 70 ? 'happy' : 'kind', CHEER[pct >= 90 ? 'top' : pct >= 70 ? 'good' : 'low'][0])}</div>`;
+
+// Hard: missed before, asked again in this session, or a flashcard that keeps slipping. Ask before the answer is counted.
+function tough(q) {
+  const key = missKey(q), c = q.type === 'flash' && S.cards[q.id];
+  return !!(q.again || key && S.miss[key] || c && (c.lapses > 0 || c.d >= 6.5));
+}
+function pickCheer(ok, hard) {
+  const k = ok && hard ? 'hard' : ok ? 'right' : 'miss';
+  if (k !== 'hard' && Math.random() >= CHEER_SHARE) return null;
+  const line = pick(CHEER[k].filter((l) => !told.includes(l)));
+  told.push(line); if (told.length > 4) told.shift();
+  return { mood: k === 'miss' ? 'kind' : Math.random() < 0.3 ? 'love' : 'happy', line };
+}
+function hushCheer() {
+  clearTimeout(cheerT); if (cheerSeen) cheerSeen.disconnect();
+  const el = $('#cheer'); if (el) { el.className = ''; el.innerHTML = ''; }
+}
+// Starts when the note is on screen, then fades. It keeps its space until the next question, so nothing jumps.
+function showCheer(c) {
+  hushCheer(); const el = $('#cheer'); if (!el || !c) return;
+  el.innerHTML = geraldHtml(c.mood, c.line);
+  cheerSeen = new IntersectionObserver((l) => {
+    if (!l.some((x) => x.isIntersecting)) return;
+    cheerSeen.disconnect(); el.className = 'on'; cheerT = setTimeout(() => { el.className = ''; }, CHEER_MS);
+  }, { threshold: 0.6 });
+  cheerSeen.observe(el);
+}
+// On a small phone the note can land just below the screen. Scroll a little to show it, but never far enough to lose the answer.
+function peekCheer() {
+  const el = $('#cheer'); if (!el || !el.innerHTML) return;
+  const d = el.getBoundingClientRect().bottom + 12 - window.innerHeight;
+  if (d > 0 && d <= 220) window.scrollBy({ top: d, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 // ---------- Playing a session: one question at a time ----------
 'use strict';
 
@@ -2397,7 +2501,7 @@ const TYPE_ATTRS = 'autocomplete="off" autocorrect="off" autocapitalize="off" sp
 function startSession(chs, games, mode, len, title, back, opts = {}) {
   const qs = opts.qs || buildSession(chs, games, len);
   if (!qs.length) { toast('Nothing to practise in these chapters yet'); return; }
-  SES = { qs, i: 0, right: 0, total: 0, misses: [], mode, title, back, chs, games, mock: !!opts.mock, res: [], t0: Date.now() };
+  SES = { qs, i: 0, right: 0, total: 0, misses: [], mode, title, back, chs, games, mock: !!(opts.mock || opts.test), exam: !!opts.mock, res: [], t0: Date.now() };
   location.hash = '#/play';
 }
 function viewReview(n, sents) {
@@ -2427,12 +2531,15 @@ function viewPlay() {
     <div class="playtop"><button class="iconbtn" id="quit" aria-label="End session">${icon('x', 20)}</button>
       <div class="bar" role="progressbar" aria-valuenow="${SES.i}" aria-valuemax="${SES.qs.length}"><i style="width:${pct}%"></i></div><span class="muted sm">${SES.i + 1}/${SES.qs.length}</span></div>
     <div class="row gap8 sm muted qmeta"><span class="badge amber sm">${q.ch}</span>${g.name}${SES.mode !== 'tap' && !['match', 'gender', 'unscramble'].includes(q.type) ? ` · ${MODES[SES.mode]}` : ''}</div>
-    <div id="q" class="q"></div><div id="fb"></div></main>`;
+    <div id="q" class="q"></div><div id="fb"></div><div id="cheer" role="status"></div></main>`;
+  window.scrollTo(0, 0);
   $('#quit').onclick = () => {
     if (SES.mock) { if (SES.i === 0 || confirm('End the test? It will not be scored.')) { const b = SES.back; SES = null; go(b); } return; }
     if (SES.i === 0 || confirm('End this session? Answers so far are saved.')) { const b = SES.back; SES.i < SES.qs.length && SES.total ? viewDone() : go(b); }
   };
   RENDER[q.type](q, $('#q'));
+  // When she marks herself, the next question comes at once: Gerald's note goes under that one.
+  const c = SES.cheer; SES.cheer = null; if (!SES.mock) showCheer(c);
 }
 function next() { SES.i++; viewPlay(); }
 
@@ -2452,10 +2559,11 @@ function tally(q, ok, written) {
 }
 
 // Mark an answer and show feedback. ok: true/false. extra: html shown under the verdict. reason: why it was wrong.
-// In a mock test nothing is shown: the answer is kept for the end.
+// In a test (SES.mock: the written mock test or a practice test) nothing is shown: the answer is kept for the end.
 function answered(q, ok, { written = false, close = false, alt = false, extra = '', correct = '', overrule = false, given = '', reason = '' } = {}) {
-  if (SES.mock) { SES.res.push({ q, ok, given, written, reason, correct: correct || rightHtml(q) }); return next(); }
-  const undo = tally(q, ok, written);
+  if (SES.mock) { SES.res.push({ q, ok, given, written, reason, overrule, correct: correct || rightHtml(q) }); return next(); }
+  const hard = tough(q), undo = tally(q, ok, written);
+  showCheer(pickCheer(ok, hard));
   $('#q').classList.add('locked');
   const fb = $('#fb');
   fb.innerHTML = `<div class="fb ${ok ? (close ? 'close' : 'ok') : 'bad'}" role="status">
@@ -2463,29 +2571,42 @@ function answered(q, ok, { written = false, close = false, alt = false, extra = 
     ${correct ? `<div class="ans">${correct}</div>` : ''}${extra}${ok ? '' : whyBox(q, reason)}
     ${!ok && overrule ? '<button class="btn ghost" id="mine">Mine is also right</button>' : ''}
     <button class="btn" id="cont">Continue</button></div>`;
-  const c = $('#cont'); c.focus({ preventScroll: true }); c.onclick = next;
+  const c = $('#cont'); c.focus({ preventScroll: true }); c.onclick = next; peekCheer();
   // Punjabi often allows another word order or wording than the booklet's. She can overrule the marking.
   const m = $('#mine'); if (m) m.onclick = () => { undo(); next(); };
 }
-// The right answer, for the end of a mock test
-const rightHtml = (q) => q.type === 'translate' ? esc(q.answer) : pa(q.type === 'blank' ? q.s.pa : q.answer);
+// In a test, tapping an answer only picks it. It can be changed until Next.
+function testPick(q, sel, onDone, onPick) {
+  let cur = null; const all = $('#q').querySelectorAll(sel);
+  $('#fb').innerHTML = '<div class="row gap10"><button class="btn ghost" id="tskip">Skip</button><button class="btn grow" id="tnext" disabled>Next</button></div>';
+  all.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  on($('#q'), sel, 'click', (b) => {
+    cur = b; all.forEach((x) => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); });
+    if (onPick) onPick(b, all); $('#tnext').disabled = false;
+  });
+  $('#tskip').onclick = () => answered(q, false); $('#tnext').onclick = () => onDone(cur);
+}
+// The right answer, for the end of a test
+const genderHtml = (q) => `${pa(q.w.pa)} is ${q.answer === 'm' ? 'masculine' : 'feminine'}`;
+const rightHtml = (q) => q.type === 'gender' ? genderHtml(q) : q.type === 'translate' ? esc(q.answer) : pa(q.type === 'blank' ? q.s.pa : q.answer);
 // Paper mode and free English answers: show the answer, she marks herself.
 function selfMark(q, answerHtml, { written = false, intro = '', given = '' } = {}) {
   if (SES.mock) { SES.res.push({ q, ok: null, given, written, correct: answerHtml }); return next(); }
-  $('#q').classList.add('locked');
+  $('#q').classList.add('locked'); hushCheer();
   $('#fb').innerHTML = `<div class="fb plain">${intro}<div class="eyebrow">Answer</div><div class="ans">${answerHtml}</div>
     <div class="row gap10"><button class="btn ghost grow" id="miss">I missed it</button><button class="btn grow" id="got">I got it</button></div></div>`;
-  const done = (ok) => { tally(q, ok, written); next(); };
+  const done = (ok) => { SES.cheer = pickCheer(ok, tough(q)); tally(q, ok, written); next(); };
   $('#got').onclick = () => done(true); $('#miss').onclick = () => done(false);
 }
 const revealBtn = (label = 'Show answer') => `<button class="btn" id="reveal">${SES.mock ? 'Written it · Next' : label}</button>`;
 const giveUpLabel = () => SES.mock ? 'Skip' : 'Show answer';
+const checkLabel = () => SES.mock ? 'Next' : 'Check';
 
 // A Gurmukhi text box with Check and "Show answer".
 function typeBox(placeholder = 'Type in Gurmukhi') {
   return `<form class="typeform" id="tf"><div class="inrow"><input id="ans" class="answer pa" lang="pa" ${TYPE_ATTRS} placeholder="${placeholder}" enterkeyhint="done">
     <button type="button" class="penbtn" id="pen" aria-label="Write with your finger">✍️</button></div>
-    <div class="row gap10 tfbtns"><button type="button" class="btn ghost" id="giveup">${giveUpLabel()}</button><button class="btn grow">Check</button></div>
+    <div class="row gap10 tfbtns"><button type="button" class="btn ghost" id="giveup">${giveUpLabel()}</button><button class="btn grow">${checkLabel()}</button></div>
     <p class="xs muted kbhint">Use the Punjabi keyboard (globe key), or tap ✍️ to write with your finger.</p></form>`;
 }
 function wireType(onCheck, onGiveUp) {
@@ -2516,14 +2637,15 @@ function choices(opts, isPa) {
 }
 function wireChoices(q, opts, answer, written = false, correctHtml) {
   const right = q.right || [answer];   // every choice that is right, the booklet's first
-  on($('#q'), '.choice', 'click', (el) => {
+  const finish = (el) => {
     const got = opts[+el.dataset.k], ok = right.includes(got);
     $('#q').querySelectorAll('.choice').forEach((b) => { b.disabled = true; if (right.includes(opts[+b.dataset.k])) b.classList.add('right'); });
     if (!ok) el.classList.add('wrong');
     const extra = right.length > 1 ? `<div class="sm">${right.map((x) => `<span class="pa" lang="pa">${esc(x)}</span>`).join(' and ')} are both right here. The booklet has <span class="pa" lang="pa">${esc(answer)}</span>.</div>` : '';
     const reason = ok ? '' : q.type === 'blank' ? why(q.toks, q.i, got, q.s.en) : q.type === 'cell' ? cellWhy(q) : '';
     answered(q, ok, { written, correct: ok ? '' : correctHtml, extra, reason, given: got });
-  });
+  };
+  if (SES.mock) testPick(q, '.choice', finish); else on($('#q'), '.choice', 'click', finish);
 }
 // Tap tiles into order (unscramble, and sentence "write it" in tap mode)
 function tiles(q, tilesArr, toks, joiner, onDone) {
@@ -2552,11 +2674,13 @@ const RENDER = {
     el.innerHTML = `<div class="flash">${!card ? `<span class="pill new">New ${sent ? 'sentence' : 'word'}</span>` : ''}<div class="eyebrow">${ep ? 'Write in Punjabi' : 'What does it mean?'}</div>${front}<div id="back"></div></div>
       ${ep && mode === 'type' ? typeBox() : `<button class="btn" id="reveal">${ep && mode === 'paper' ? 'Written it? Show answer' : 'Show answer'}</button>`}`;
     const showRate = (suggest, extra = '') => {
+      hushCheer();
       $('#back').innerHTML = `<hr>${back}${w.g === 'm' || w.g === 'f' ? `<div class="muted sm">${w.g === 'm' ? 'masculine' : 'feminine'}</div>` : ''}${extra}`;
       const lab = ['Again', 'Hard', 'Good', 'Easy'];
       $('#fb').innerHTML = `<div class="fb plain"><div class="eyebrow center">How well did you know it?</div><div class="rate">${lab.map((l, k) => `<button class="r${k + 1} ${suggest === k + 1 ? 'sug' : ''}" data-g="${k + 1}"><b>${l}</b><span>${ivlLabel(card, k + 1)}</span></button>`).join('')}</div></div>`;
       on($('#fb'), '[data-g]', 'click', (b) => {
-        const g = +b.dataset.g; rate(q.id, g);
+        const g = +b.dataset.g; if (g !== 2) SES.cheer = pickCheer(g > 2, tough(q));
+        rate(q.id, g);
         tally(q, g >= 3, ep && mode !== 'tap');
         if (g === 1 && !q.again) SES.qs.splice(Math.min(SES.qs.length, SES.i + 4), 0, { ...q, again: true });
         next();
@@ -2596,7 +2720,7 @@ const RENDER = {
   translate(q, el) {
     const mode = SES.mode;
     el.innerHTML = `<div class="eyebrow">Translate into English</div><div class="pa sentence" lang="pa">${esc(q.s.pa)}</div>
-      ${mode === 'tap' ? choices(q.opts, false) : mode === 'type' ? `<form class="typeform" id="tf"><textarea id="ans" class="answer" rows="2" ${TYPE_ATTRS} placeholder="Type in English"></textarea><div class="row gap10"><button type="button" class="btn ghost" id="giveup">${giveUpLabel()}</button><button class="btn grow">Check</button></div></form>`
+      ${mode === 'tap' ? choices(q.opts, false) : mode === 'type' ? `<form class="typeform" id="tf"><textarea id="ans" class="answer" rows="2" ${TYPE_ATTRS} placeholder="Type in English"></textarea><div class="row gap10"><button type="button" class="btn ghost" id="giveup">${giveUpLabel()}</button><button class="btn grow">${checkLabel()}</button></div></form>`
       : `<p class="muted sm">Translate it on paper.</p>${revealBtn()}`}`;
     const ans = esc(q.answer);
     if (mode === 'tap') wireChoices(q, q.opts, q.answer, false, ans);
@@ -2635,12 +2759,13 @@ const RENDER = {
   gender(q, el) {
     el.innerHTML = `<div class="eyebrow">Masculine or feminine?</div><div class="pa xl center" lang="pa">${esc(q.w.pa)}</div><div class="muted center">${esc(q.w.en)}</div>
       <div class="row gap10 mt"><button class="choice grow" data-g="m">Masculine <span class="g m">m</span></button><button class="choice grow" data-g="f">Feminine <span class="g f">f</span></button></div>`;
-    on(el, '[data-g]', 'click', (b) => {
+    const finish = (b) => {
       const ok = b.dataset.g === q.answer;
       el.querySelectorAll('[data-g]').forEach((x) => { x.disabled = true; if (x.dataset.g === q.answer) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
-      answered(q, ok, { correct: ok ? '' : `${pa(q.w.pa)} is ${q.answer === 'm' ? 'masculine' : 'feminine'}` });
-    });
+      answered(q, ok, { correct: ok ? '' : genderHtml(q), given: b.dataset.g === 'm' ? 'Masculine' : 'Feminine' });
+    };
+    if (SES.mock) testPick(q, '[data-g]', finish); else on(el, '[data-g]', 'click', finish);
   },
 
   // Tap: tap the place where ਨਹੀਂ goes. Type / paper: write the whole sentence.
@@ -2649,11 +2774,13 @@ const RENDER = {
     el.innerHTML = `<div class="eyebrow">Make it negative</div>${mode === 'tap' ? `<div class="pa sentence slots" lang="pa">${q.toks.map((t, k) => `<button class="slot" data-k="${k}" aria-label="Put ਨਹੀਂ here">＋</button><span>${esc(t)}</span>`).join(' ')}</div>` : `<div class="pa sentence" lang="pa">${esc(q.s.pa)}</div>`}
       <div class="muted">${esc(q.s.en)}</div>
       ${mode === 'tap' ? `<p class="sm">Tap the place where ${P('ਨਹੀਂ')} goes.</p>` : mode === 'type' ? typeBox('Write the "not" sentence') : `<p class="muted sm">Write the "not" sentence on paper.</p>${revealBtn()}`}`;
-    if (mode === 'tap') on(el, '.slot', 'click', (b) => {
+    const finish = (b) => {
       const k = +b.dataset.k, ok = q.spots.includes(k);
       el.querySelectorAll('.slot').forEach((x) => { x.disabled = true; }); b.textContent = 'ਨਹੀਂ'; b.classList.add(ok ? 'right' : 'wrong');
-      answered(q, ok, { correct: right, reason: ok ? '' : NEG_RULE });
-    });
+      answered(q, ok, { correct: right, reason: ok ? '' : NEG_RULE, given: [...q.toks.slice(0, k), NAHI, ...q.toks.slice(k)].join(' ') });
+    };
+    if (mode === 'tap' && SES.mock) testPick(q, '.slot', finish, (b, all) => all.forEach((x) => { x.textContent = x === b ? 'ਨਹੀਂ' : '＋'; }));
+    else if (mode === 'tap') on(el, '.slot', 'click', finish);
     else if (mode === 'type') wireType((v) => checkTyped(q, v, q.answer, '', q.answers, q.s.en), () => answered(q, false, { written: true, correct: right, reason: NEG_RULE }));
     else $('#reveal').onclick = () => selfMark(q, right, { written: true });
   },
@@ -2715,7 +2842,7 @@ function viewDone() {
   const misses = uniqMisses(s.misses);
   s.i = s.qs.length;
   page(`<section class="center done"><div class="eyebrow">${esc(s.title)}</div><div class="score">${pct}%</div><p class="muted">${s.right} of ${s.total} right</p>
-      <p>${pct >= 90 ? 'Excellent! ਬਹੁਤ ਵਧੀਆ!' : pct >= 70 ? 'Good work. A little more practice on the misses.' : 'Keep going. The misses are listed below.'}</p></section>
+      <p>${pct >= 90 ? 'Excellent! ਬਹੁਤ ਵਧੀਆ!' : pct >= 70 ? 'Good work. A little more practice on the misses.' : 'Keep going. The misses are listed below.'}</p>${s.total ? geraldEnd(pct) : ''}</section>
     ${misses.length ? `<section><h2>To practise again</h2>${misses.map((q) => { const [p, e] = describeQ(q); return `<div class="card"><div class="pa" lang="pa">${esc(p)}</div><div class="muted sm">${esc(e)}</div></div>`; }).join('')}<p class="muted sm">Missed questions also wait in My mistakes until you get them right twice.</p></section>` : ''}
     <div class="col gap10">${misses.some((q) => q.type !== 'flash') ? '<button class="btn" id="again">Practise the misses</button>' : ''}<button class="btn ${misses.length ? 'ghost' : ''}" id="fin">Done</button></div>`);
   $('#fin').onclick = () => { const b = s.back; SES = null; go(b); };
@@ -2728,7 +2855,7 @@ function practiseMisses(s, misses) {
   if (location.hash === '#/play') viewPlay();
 }
 
-// ---------- End of a mock test: mark what needs her eye, then the score ----------
+// ---------- End of a test (mock or practice): mark what needs her eye, then the score ----------
 function viewMockDone() {
   const s = SES; s.i = s.qs.length;
   const open = s.res.filter((r) => r.ok === null);
@@ -2749,17 +2876,20 @@ function viewMockDone() {
   if (!s.scored) {
     s.scored = { at: Date.now(), mins: Math.max(1, Math.round((Date.now() - s.t0) / MIN)) };
     s.res.forEach((r) => { r.undo = tally(r.q, r.ok, r.written); });
-    S.mocks.push(s.entry = { date: today(), n: s.res.length }); S.mocks = S.mocks.slice(-20);
+    if (s.exam) { S.mocks.push(s.entry = { date: today(), n: s.res.length }); S.mocks = S.mocks.slice(-20); }
   }
   const right = s.res.filter((r) => r.ok).length, pct = Math.round(100 * right / s.res.length);
-  const byCh = group((r) => r.q.ch), byType = group((r) => r.q.type), wrong = s.res.filter((r) => !r.ok);
-  S.lastMock = Object.assign(s.entry, { score: pct, ch: byCh, type: byType }); save();
-  page(`<section class="center done"><div class="eyebrow">Written mock test</div><div class="score">${pct}%</div><p class="muted">${right} of ${s.res.length} right · ${s.scored.mins} min</p></section>
+  const byCh = group((r) => r.q.ch), byType = group((r) => r.q.type), wrong = s.res.filter((r) => !r.ok), good = s.res.filter((r) => r.ok);
+  if (s.exam) S.lastMock = Object.assign(s.entry, { score: pct, ch: byCh, type: byType });
+  save();
+  const card = (r) => { const q = r.q, [, e] = describeQ(q), english = ['translate', 'gender'].includes(q.type); return `<div class="card"><div class="row gap8 sm muted"><span class="badge amber sm">${q.ch}</span>${GAMES[q.type].name}</div>
+      <p class="sm ${q.type === 'translate' ? 'pa' : ''}">${esc(q.type === 'translate' || q.type === 'ask' ? q.s.pa : q.type === 'gender' ? q.w.en : e)}</p>
+      ${r.self && !r.given ? '' : r.given ? `<div class="sm muted">You answered</div><div class="mine ${english ? 'sm2' : 'pa'}">${esc(r.given)}</div>` : '<div class="sm muted">Skipped</div>'}
+      <div class="ans mt4">${r.correct}</div>${r.ok ? '' : whyBox(q, r.reason)}${!r.ok && r.overrule && !r.self && r.given ? `<button class="link btnlink" data-mine="${s.res.indexOf(r)}">Mine is also right</button>` : ''}</div>`; };
+  page(`<section class="center done"><div class="eyebrow">${esc(s.title)}</div><div class="score">${pct}%</div><p class="muted">${right} of ${s.res.length} right · ${s.scored.mins} min</p>${geraldEnd(pct)}</section>
     ${mockBreakdown(byType, byCh)}
-    ${wrong.length ? `<section><h2>What to look at</h2>${wrong.map((r) => { const q = r.q, [p, e] = describeQ(q); return `<div class="card"><div class="row gap8 sm muted"><span class="badge amber sm">${q.ch}</span>${GAMES[q.type].name}</div>
-      <p class="sm ${q.type === 'translate' ? 'pa' : ''}">${esc(q.type === 'translate' ? q.s.pa : q.type === 'ask' ? q.s.pa : e)}</p>
-      ${r.self && !r.given ? '' : r.given ? `<div class="sm muted">You wrote</div><div class="mine ${q.type === 'translate' ? 'sm2' : 'pa'}">${esc(r.given)}</div>` : '<div class="sm muted">Skipped</div>'}
-      <div class="ans mt4">${rightHtml(q)}</div>${whyBox(q, r.reason)}${!r.self && r.given && q.type !== 'blank' && !q.letters && !q.word ? `<button class="link btnlink" data-mine="${s.res.indexOf(r)}">Mine is also right</button>` : ''}</div>`; }).join('')}</section>` : '<p class="center">Every answer right. ਬਹੁਤ ਵਧੀਆ!</p>'}
+    ${wrong.length ? `<section><h2>What to look at</h2>${wrong.map(card).join('')}</section>` : '<p class="center">Every answer right. ਬਹੁਤ ਵਧੀਆ!</p>'}
+    ${good.length ? `<details class="gotright"><summary>Answers you got right (${good.length})</summary>${good.map(card).join('')}</details>` : ''}
     <div class="col gap10">${wrong.length ? '<button class="btn" id="again">Practise the misses</button>' : ''}<button class="btn ${wrong.length ? 'ghost' : ''}" id="fin">Done</button></div>`);
   on(app(), '[data-mine]', 'click', (b) => { const r = s.res[+b.dataset.mine]; r.ok = true; r.undo(); viewMockDone(); });
   $('#fin').onclick = () => { const b = s.back; SES = null; go(b); };
