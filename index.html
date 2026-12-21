@@ -203,23 +203,31 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .penbtn { width: 54px; flex: none; border-radius: 12px; background: var(--surface); font-size: 24px; }
 body.pad-open .penbtn { background: var(--fill); }
 body.pad-open .tfbtns, body.pad-open .kbhint { display: none; }
-body.pad-open .play { padding-bottom: 470px; }
-.pad { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px; z-index: 20; background: var(--surface);
-  border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(34,27,22,.15); padding: 10px 12px calc(10px + var(--safe-b)); display: flex; flex-direction: column; gap: 8px; }
+/* With the pad open the screen is split: the question takes what it needs (and scrolls if it must), the drawing area gets the rest. */
+body.pad-open .play { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: 0; gap: 8px; overflow: hidden; }
+body.pad-open .play > * { flex: none; }
+body.pad-open #q { flex: 0 1 auto; min-height: 0; max-height: 52%; overflow-y: auto; overscroll-behavior: contain; gap: 8px; }
+body.pad-open .qmeta { display: none; }
+body.pad-open .flash { min-height: 0; padding: 12px 14px; gap: 4px; }
+body.pad-open .tbl th, body.pad-open .tbl td { padding: 4px 6px; font-size: 13px; line-height: 1.25; } body.pad-open .tbl td.pa { font-size: 16px; }
+body.pad-open .prompt { font-size: 21px; } body.pad-open .sentence { font-size: 23px; line-height: 1.5; }
+body.pad-open #fb:empty { display: none; }
+.pad { flex: 1 0 auto !important; margin: auto -18px 0; z-index: 20; background: var(--surface); justify-content: flex-end;
+  border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(34,27,22,.15); padding: 8px 10px calc(8px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
 .candrow { position: relative; }
-.cands { display: flex; gap: 6px; min-height: 54px; align-items: center; overflow-x: auto; touch-action: pan-x; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cands { display: flex; gap: 6px; min-height: 50px; align-items: center; overflow-x: auto; touch-action: pan-x; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .cands::-webkit-scrollbar { display: none; }
 .cands > .muted { margin: auto; }
-.more { position: absolute; right: 0; top: 0; width: 44px; height: 54px; border: 0; border-radius: 12px; font-size: 26px; font-weight: 700; color: var(--accent); background: linear-gradient(to right, transparent, var(--surface) 40%); }
+.more { position: absolute; right: 0; top: 0; width: 44px; height: 50px; border: 0; border-radius: 12px; font-size: 26px; font-weight: 700; color: var(--accent); background: linear-gradient(to right, transparent, var(--surface) 40%); }
 .more[hidden] { display: none; }
-.cand { flex: 0 0 56px; height: 54px; border-radius: 12px; background: var(--field); border: 1.5px solid var(--line); font-size: 28px; }
+.cand { flex: 0 0 54px; height: 50px; border-radius: 12px; background: var(--field); border: 1.5px solid var(--line); font-size: 28px; }
 .cand.top { border-color: var(--accent); background: var(--sel); }
-.board { width: 100%; height: 210px; background: var(--field); border-radius: 14px; border: 1.5px solid var(--line); touch-action: none; display: block; }
+.boardwrap { position: relative; flex: 1 1 0; min-height: 96px; max-height: 380px; display: flex; }
+.board { width: 100%; height: auto; flex: 1; background: var(--field); border-radius: 14px; border: 1.5px solid var(--line); touch-action: none; display: block; }
 .signs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-.sign { height: 40px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); font-size: 27px; line-height: 1; }
-.padctl { display: flex; gap: 5px; } .padctl button { flex: 1; height: 42px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+.sign { height: 38px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); font-size: 27px; line-height: 1; }
+.padctl { display: flex; gap: 5px; } .padctl button { flex: 1; height: 40px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
 .padctl .go { background: var(--fill); color: #fff; border: 0; }
-.padhint { margin: 0; text-align: center; }
 
 /* tools on Home */
 .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .tools .card { margin: 0; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; } .tools svg { color: var(--accent); margin-bottom: 4px; }
@@ -239,6 +247,10 @@ body.pad-open .play { padding-bottom: 470px; }
 .why .eyebrow { margin-bottom: 2px; } .mine.sm2 { font-size: 16px; }
 .mbar { display: grid; grid-template-columns: 130px 1fr 42px; align-items: center; gap: 10px; padding: 5px 0; } .mbar .strong { text-align: right; }
 .ans .sm .pa { font-size: 17px; }
+@media (max-height: 620px) {   /* the smallest iPhones: a slimmer pad */
+  .pad { gap: 5px; padding-top: 6px; } .cands { min-height: 44px; } .cand { height: 44px; flex-basis: 48px; font-size: 26px; } .more { height: 44px; }
+  .sign { height: 32px; font-size: 24px; } .padctl button { height: 36px; } .boardwrap { min-height: 84px; }
+}
 </style></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><script>
 const CHAPTERS = [];
 // Chapters 1–7, typed from the second booklet (download 2.pdf).
@@ -1971,7 +1983,8 @@ function viewSettings() {
     <section class="card"><h2>Appearance</h2>${segment('theme', [['auto', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']], S.theme, 'Appearance')}</section>
     <section class="card"><h2>Typing Punjabi on iPhone</h2><ol class="sm steps"><li>Open the iPhone <b>Settings</b> app → General → Keyboard → Keyboards → Add New Keyboard → <b>Punjabi</b>.</li><li>In the app, tap the globe key on the keyboard to switch to Gurmukhi.</li><li>Vowel signs (ਾ ਿ ੀ ੁ ੂ ੇ ੈ ੋ ੌ) are on the keyboard next to the letters; hold a key for more.</li></ol>
       <label class="sm" for="try">Try it here:</label><input id="try" lang="pa" class="pa answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ"></section>
-    <section class="card"><h2>Finger writing</h2><p class="sm muted">In Type mode, tap ✍️ to draw letters with your finger. Each time you pick the right letter, the app learns your handwriting a little more.
+    <section class="card"><h2>Finger writing</h2><p class="sm muted">In Type mode, tap ✍️ to draw letters with your finger. Each time you pick the right letter, the app learns your handwriting a little more.</p>
+      <ul class="sm muted steps"><li>Draw one letter at a time, then tap it in the row above the drawing area. Not there? Swipe the row or tap ›.</li><li>Vowel signs go after their letter, even ਿ: draw ਕ, then tap ਿ.</li><li>For ਸ਼ ਜ਼ ਫ਼, draw the letter, then tap ਼.</li></ul><p class="sm muted">
       ${Object.keys(S.hand || {}).length ? `It has learned ${Object.values(S.hand).reduce((a, l) => a + l.length, 0)} of your drawings.` : ''}</p>
       ${Object.keys(S.hand || {}).length ? '<button class="btn ghost" id="forget">Forget my handwriting</button>' : ''}</section>
     <section class="card"><h2>Add to Home Screen</h2><p class="sm muted">In Safari, tap the Share button, then <b>Add to Home Screen</b>. It then opens like an app and keeps your progress. The Home Screen app starts empty: if you already have progress in Safari, save a backup file there first and restore it in the app.</p></section>
@@ -2297,18 +2310,20 @@ const CARRIER = { 'ਅ\u0A3E': 'ਆ', 'ਅ\u0A48': 'ਐ', 'ਅ\u0A4C': 'ਔ', '�
 
 // ---------- The pad ----------
 let PAD = null;
+// The letter row stays empty until she draws (the tips are in Settings)
+const PAD_TIP = '';
 function openPad(inp) {
   if (PAD) return;
   S.setup.pad = true; save();
   inp.readOnly = true; inp.blur();
   const el = document.createElement('div'); el.className = 'pad'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Finger writing pad');
-  el.innerHTML = `<div class="candrow"><div class="cands" role="group" aria-label="Letters to choose from"><span class="muted sm">Draw one letter</span></div>
+  el.innerHTML = `<div class="candrow"><div class="cands" role="group" aria-label="Letters to choose from">${PAD_TIP}</div>
       <button type="button" class="more" aria-label="More letters" hidden>›</button></div>
-    <canvas class="board" aria-label="Drawing area"></canvas>
+    <div class="boardwrap"><canvas class="board" aria-label="Drawing area"></canvas></div>
     <div class="signs">${HAND_SIGNS.map((s) => `<button type="button" class="sign pa" lang="pa" data-s="${s}" aria-label="${esc(SIGN_NAMES[s] || 'pair bindi')}">${s}</button>`).join('')}</div>
     <div class="padctl"><button type="button" data-a="kb">Keyboard</button><button type="button" data-a="undo">Undo</button><button type="button" data-a="clear">Clear</button>
       <button type="button" data-a="space">Space</button><button type="button" data-a="del" aria-label="Delete last character">⌫</button><button type="button" data-a="check" class="go">Check</button></div>
-    <p class="xs muted padhint">Letter not there? Swipe the row or tap ›. Signs go after their letter, even ਿ. For ਸ਼ ਜ਼ ਫ਼, draw the letter then tap ਼.</p>`;
+`;
   $('.play').appendChild(el); document.body.classList.add('pad-open');
   const cv = $('.board', el), ctx = cv.getContext('2d');
   let strokes = [], cur = null, finger = null, size = 0;   // a resting palm or second finger is ignored while one finger draws
@@ -2330,7 +2345,7 @@ function openPad(inp) {
   box.addEventListener('scroll', edge, { passive: true });
   more.onclick = () => box.scrollBy({ left: box.clientWidth * 0.85, behavior: 'smooth' });
   const showCands = async () => {
-    if (!strokes.length) { box.innerHTML = '<span class="muted sm">Draw one letter</span>'; edge(); return; }
+    if (!strokes.length) { box.innerHTML = PAD_TIP; edge(); return; }
     await loadHandTemplates(); if (!strokes.length) return;
     lastInk = strokesInk(strokes, size);
     const list = recognise(lastInk);
@@ -2357,11 +2372,21 @@ function openPad(inp) {
     else if (a === 'kb') { S.setup.pad = false; save(); closePad(); inp.focus(); }
   });
   PAD = { el, inp };
-  requestAnimationFrame(fit); loadHandTemplates();
+  // the board changes size with the screen (rotation, Safari's bars): keep the drawing in step, and keep the answer box in view
+  // show the answer box; for a table, also the row with the "?" if they both fit
+  const keep = () => {
+    const q = $('#q'); if (!q) return; q.scrollTop = q.scrollHeight;
+    const ask = $('.ask', q); if (!ask) return;
+    const top = q.getBoundingClientRect().top, a = ask.getBoundingClientRect().top - top, b = inp.getBoundingClientRect().bottom - top;
+    if (a < 0 && b - a <= q.clientHeight) q.scrollTop += a - 4;
+  };
+  PAD.ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.height - size) > 1 || Math.abs(r.width * (window.devicePixelRatio || 1) - cv.width) > 1) { if (r.height && size) strokes = strokes.map((st) => st.map(([x, y]) => [x, y * r.height / size])); fit(); } keep(); });
+  PAD.ro.observe(cv);
+  requestAnimationFrame(() => { fit(); keep(); }); loadHandTemplates();
 }
 function closePad() {
   if (!PAD) return;
-  PAD.inp.readOnly = false; PAD.el.remove(); PAD = null; document.body.classList.remove('pad-open');
+  PAD.inp.readOnly = false; if (PAD.ro) PAD.ro.disconnect(); PAD.el.remove(); PAD = null; document.body.classList.remove('pad-open');
 }
 // ---------- Playing a session: one question at a time ----------
 'use strict';
